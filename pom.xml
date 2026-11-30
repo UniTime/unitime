@@ -225,9 +225,10 @@
 			<version>${io.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>org.restlet.jse</groupId>
+			<groupId>org.restlet</groupId>
 			<artifactId>org.restlet</artifactId>
 			<version>${restlet.version}</version>
+			<exclusions></exclusions>
 		</dependency>
 		<!-- Uncomment the following dependency for the restlet to use the Apache HTTP client (instead of the default HTTP client)
 		<dependency>
@@ -772,7 +773,7 @@
 		<mail.version>2.1.5</mail.version>
 		<angus-mail.version>2.0.5</angus-mail.version>
 		<io.version>2.21.0</io.version>
-		<restlet.version>2.4.4</restlet.version>
+		<restlet.version>2.6.1</restlet.version>
 		<log4j.version>2.25.4</log4j.version>
 		<javassist.version>3.30.2-GA</javassist.version>
 		<mysql.version>8.0.33</mysql.version>
@@ -805,11 +806,6 @@
 	</distributionManagement>
 
 	<repositories>
-		<repository>
-			<id>maven-restlet</id>
-			<name>Public online Restlet repository</name>
-			<url>https://maven.restlet.talend.com</url>
-		</repository>
 		<repository>
 			<id>snapshot-repo</id>
 			<name>Sonatype's Central Portal Snapshots</name>
