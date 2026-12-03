@@ -151,7 +151,7 @@ public class InstructionalOfferingModifyForm implements UniTimeForm {
     public void validate(UniTimeAction action) {
         if (MSG.actionUpdateMultipleClassSetup().equals(op)) {
 	        // Check Instructional Offering Config
-	        if (this.instrOffrConfigId==null || this.instrOffrConfigId.intValue()<=0) {
+	        if (this.instrOffrConfigId==null || this.instrOffrConfigId.longValue()<=0) {
 	            action.addFieldError("form.instrOffrConfigId", MSG.errorRequiredIOConfiguration());            
 	        }
 	        // Validate class limits provide space that is >= limit for the instructional offering config
