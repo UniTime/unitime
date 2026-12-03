@@ -66,7 +66,7 @@ public class StudentSolverForm extends ActionForm {
 	public ActionErrors validate(ActionMapping mapping, HttpServletRequest request) {
         ActionErrors errors = new ActionErrors();
 
-        if(iSetting==null || iSetting.intValue()<0)
+        if(iSetting==null || iSetting.longValue()<0)
             errors.add("setting", new ActionMessage("errors.lookup.config.required", ""));
         
         Set<Long> emptyIds = new HashSet<Long>(SolverPredefinedSettingDAO.getInstance().getSession().createQuery(

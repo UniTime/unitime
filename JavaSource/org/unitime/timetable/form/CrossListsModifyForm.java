@@ -102,14 +102,14 @@ public class CrossListsModifyForm extends ActionForm {
 
         if (op.equals(MSG.actionAddCourseToCrossList())) {
             // Check Added Course
-	        if (this.addCourseOfferingId==null || this.addCourseOfferingId.intValue()<=0) {
+	        if (this.addCourseOfferingId==null || this.addCourseOfferingId.longValue()<=0) {
 	            errors.add("addCourseOfferingId", new ActionMessage("errors.generic", MSG.errorRequiredCourseOffering()));            
 	        }
         }
         
         if (op.equals(MSG.actionUpdateCrossLists())) {
 	        // Check controlling course
-	        if (this.ctrlCrsOfferingId==null || this.ctrlCrsOfferingId.intValue()<=0) {
+	        if (this.ctrlCrsOfferingId==null || this.ctrlCrsOfferingId.longValue()<=0) {
 	            errors.add("ctrlCrsOfferingId", new ActionMessage("errors.generic", MSG.errorRequiredControllingCourse()));            
 	        }
         }

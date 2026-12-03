@@ -81,7 +81,7 @@ public class SolutionGridModel extends TimetableGridModel {
 	private static DecimalFormat sDF = new DecimalFormat("0.0");
     
 	public SolutionGridModel(String solutionIdsStr, Location room, org.hibernate.Session hibSession, TimetableGridContext context) {
-		super(sResourceTypeRoom, room.getUniqueId().intValue());
+		super(sResourceTypeRoom, room.getUniqueId());
 		setName(room.getLabel());
 		setSize(room.getCapacity().intValue());
 		setFirstDay(context.getFirstDay());
@@ -211,7 +211,7 @@ public class SolutionGridModel extends TimetableGridModel {
 	}
 	
 	public SolutionGridModel(String solutionIdsStr, DepartmentalInstructor instructor, org.hibernate.Session hibSession, TimetableGridContext context) {
-		super(sResourceTypeInstructor, instructor.getUniqueId().intValue());
+		super(sResourceTypeInstructor, instructor.getUniqueId());
 		setName(instructor.getLastName()+", "+instructor.getFirstName()+(instructor.getMiddleName()==null?"":" "+instructor.getMiddleName()));
 		setFirstDay(context.getFirstDay());
 		Solution firstSolution = null;
@@ -752,8 +752,8 @@ public class SolutionGridModel extends TimetableGridModel {
 		return new TimetableGridCell(
 				day,
 				slot,
-				assignment.getUniqueId().intValue(), 
-				(iRoomId==null?0:iRoomId.intValue()),
+				assignment.getUniqueId(), 
+				(iRoomId==null?0l:iRoomId),
 				roomName.toString(),
 				name, 
 				shortComment,

@@ -377,7 +377,7 @@ public class CourseOfferingEditAction extends Action {
 		        	co.setCourseType(CourseTypeDAO.getInstance().get(Long.valueOf(frm.getCourseTypeId()), hibSession));
 		        }
 
-		        if (frm.getConsent()==null || frm.getConsent().intValue()<=0)
+		        if (frm.getConsent()==null || frm.getConsent().longValue()<=0)
 		            co.setConsentType(null);
 		        else {
 		            OfferingConsentType oct = odao.get(frm.getConsent());
@@ -591,7 +591,7 @@ public class CourseOfferingEditAction extends Action {
 	        if (frm.getCourseTypeId() != null && !frm.getCourseTypeId().isEmpty()) 
 	        	co.setCourseType(CourseTypeDAO.getInstance().get(Long.valueOf(frm.getCourseTypeId()), hibSession));
 	        
-	        if (frm.getConsent()!=null && frm.getConsent().intValue() > 0)
+	        if (frm.getConsent()!=null && frm.getConsent().longValue() > 0)
 	        	co.setConsentType(OfferingConsentTypeDAO.getInstance().get(frm.getConsent()));
 	        
 	        io.setByReservationOnly(frm.isByReservationOnly());

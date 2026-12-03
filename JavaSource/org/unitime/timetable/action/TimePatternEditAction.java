@@ -455,7 +455,7 @@ public class TimePatternEditAction extends Action {
                 	List timePrefs = 
             			hibSession.
                 		createQuery("select distinct p from TimePref as p inner join p.timePattern as tp where tp.uniqueId=:uniqueid").
-        				setInteger("uniqueid",tp.getUniqueId().intValue()).
+        				setLong("uniqueid",tp.getUniqueId()).
                 		list();
             		
             		HashSet depts = new HashSet();
@@ -567,7 +567,7 @@ public class TimePatternEditAction extends Action {
                     	List timePrefs = 
                 			hibSession.
                     		createQuery("select distinct p.owner from TimePref as p inner join p.timePattern as tp where tp.uniqueId=:uniqueid").
-            				setInteger("uniqueid",tp.getUniqueId().intValue()).
+            				setLong("uniqueid",tp.getUniqueId()).
                     		list();
 	            		
 	            		TreeSet allOwners = new TreeSet();

@@ -61,8 +61,8 @@ public class SolutionUnassignedClassesModel extends UnassignedClassesModel {
 				}	
 				int nrStudents = ((Number)hibSession.
 						createQuery("select count(s) from StudentEnrollment as s where s.clazz.uniqueId=:classId and s.solution.uniqueId=:solutionId").
-						setLong("classId",clazz.getUniqueId().longValue()).
-						setInteger("solutionId",solution.getUniqueId().intValue()).
+						setLong("classId",clazz.getUniqueId()).
+						setLong("solutionId",solution.getUniqueId()).
 						uniqueResult()).intValue();
 				rows().add(new UnassignedClassRow(clazz.getUniqueId(), name, instructors, nrStudents, null, clazz));
 			}

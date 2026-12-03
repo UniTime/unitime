@@ -103,7 +103,7 @@ public class RoomTypeEditForm extends ActionForm {
 	
 	public RoomType saveOrUpdate(org.hibernate.Session hibSession) throws Exception {
 	    RoomType t = null;
-		if (getUniqueId().intValue()>=0)
+		if (getUniqueId().longValue()>=0)
 			t = RoomTypeDAO.getInstance().get(getUniqueId());
 		if (t==null) 
             t = new RoomType();
@@ -117,7 +117,7 @@ public class RoomTypeEditForm extends ActionForm {
 	}
 	
 	public void delete(org.hibernate.Session hibSession) throws Exception {
-		if (getUniqueId().intValue()<0) return;
+		if (getUniqueId().longValue()<0) return;
         RoomType t = RoomTypeDAO.getInstance().get(getUniqueId());
         if (t!=null) {
             for (RoomType other: RoomTypeDAO.getInstance().findAll(hibSession)) {

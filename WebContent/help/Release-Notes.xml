@@ -64,6 +64,12 @@
 				<line>See https://help.unitime.org/docker for more details.</line>
 			</description>
 		</item>
+		<item>
+			<name>Code Cleanup: Unique IDs</name>
+			<description>
+				<line>Fixed a few more places where unique IDs were converted or checked as integers (causing issues when the unique IDs get over 2,147,483,647).</line>
+			</description>
+		</item>
 	</category>
 </release>
 <release>

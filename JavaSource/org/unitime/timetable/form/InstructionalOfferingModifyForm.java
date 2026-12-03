@@ -210,7 +210,7 @@ public class InstructionalOfferingModifyForm extends ActionForm {
         
         if (op.equals(MSG.actionUpdateMultipleClassSetup())) {
 	        // Check Instructional Offering Config
-	        if (this.instrOffrConfigId==null || this.instrOffrConfigId.intValue()<=0) {
+	        if (this.instrOffrConfigId==null || this.instrOffrConfigId.longValue()<=0) {
 	            errors.add("instrOffrConfigId", new ActionMessage("errors.generic", MSG.errorRequiredIOConfiguration()));            
 	        }
 	        // Validate class limits provide space that is >= limit for the instructional offering config

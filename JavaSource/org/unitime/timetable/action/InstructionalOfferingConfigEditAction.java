@@ -257,7 +257,7 @@ public class InstructionalOfferingConfigEditAction extends Action {
             request.setAttribute(SimpleItypeConfig.CONFIGS_ATTR_NAME, "");
 
             // load existing config from database
-            if (frm.getConfigId()!=null && frm.getConfigId().intValue()>0) {
+            if (frm.getConfigId()!=null && frm.getConfigId().longValue()>0) {
 	            Vector sp = loadOriginalConfig(frm.getConfigId(), frm);
 	            if(sp!=null && sp.size()>0) {
 	            	sessionContext.setAttribute(SessionAttribute.InstructionalOfferingConfigList, sp);
@@ -923,7 +923,7 @@ public class InstructionalOfferingConfigEditAction extends Action {
             ClassDurationType dtype = (frm.getDurationType() == null || frm.getDurationType() < 0 ? null : ClassDurationTypeDAO.getInstance().get(frm.getDurationType(), hibSession));
             InstructionalMethod imeth = (frm.getInstructionalMethod() == null || frm.getInstructionalMethod() < 0 ? null : InstructionalMethodDAO.getInstance().get(frm.getInstructionalMethod(), hibSession));
 
-            if (configId==null || configId.intValue()==0) {
+            if (configId==null || configId.longValue()==0) {
                 ioc = new InstrOfferingConfig();
                 ioc.setLimit(Integer.valueOf(limit));
                 ioc.setName(frm.getName());
@@ -986,7 +986,7 @@ public class InstructionalOfferingConfigEditAction extends Action {
                     sessionContext,
                     ioc,
                     ChangeLog.Source.INSTR_CFG_EDIT,
-                    (configId==null || configId.intValue()==0?ChangeLog.Operation.CREATE:ChangeLog.Operation.UPDATE),
+                    (configId==null || configId.longValue()==0?ChangeLog.Operation.CREATE:ChangeLog.Operation.UPDATE),
                     ioc.getInstructionalOffering().getControllingCourseOffering().getSubjectArea(),
                     null);
 
