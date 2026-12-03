@@ -72,14 +72,14 @@ public class CrossListsModifyForm implements UniTimeForm {
     public void validate(UniTimeAction action) {
         if (op.equals(MSG.actionAddCourseToCrossList())) {
             // Check Added Course
-	        if (this.addCourseOfferingId==null || this.addCourseOfferingId.intValue()<=0) {
+	        if (this.addCourseOfferingId==null || this.addCourseOfferingId.longValue()<=0) {
 	        	action.addFieldError("form.addCourseOfferingId", MSG.errorRequiredCourseOffering());            
 	        }
         }
         
         if (op.equals(MSG.actionUpdateCrossLists())) {
 	        // Check controlling course
-	        if (this.ctrlCrsOfferingId==null || this.ctrlCrsOfferingId.intValue()<=0) {
+	        if (this.ctrlCrsOfferingId==null || this.ctrlCrsOfferingId.longValue()<=0) {
 	        	action.addFieldError("form.ctrlCrsOfferingId", MSG.errorRequiredControllingCourse());            
 	        }
         }
