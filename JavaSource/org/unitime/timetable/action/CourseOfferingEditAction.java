@@ -384,7 +384,7 @@ public class CourseOfferingEditAction extends UniTimeAction<CourseOfferingEditFo
 		        	co.setCourseType(CourseTypeDAO.getInstance().get(Long.valueOf(form.getCourseTypeId()), hibSession));
 		        }
 
-		        if (form.getConsent()==null || form.getConsent().intValue()<=0)
+		        if (form.getConsent()==null || form.getConsent().longValue()<=0)
 		            co.setConsentType(null);
 		        else {
 		            OfferingConsentType oct = odao.get(form.getConsent());
@@ -598,7 +598,7 @@ public class CourseOfferingEditAction extends UniTimeAction<CourseOfferingEditFo
 	        if (form.getCourseTypeId() != null && !form.getCourseTypeId().isEmpty()) 
 	        	co.setCourseType(CourseTypeDAO.getInstance().get(Long.valueOf(form.getCourseTypeId()), hibSession));
 	        
-	        if (form.getConsent()!=null && form.getConsent().intValue() > 0)
+	        if (form.getConsent()!=null && form.getConsent().longValue() > 0)
 	        	co.setConsentType(OfferingConsentTypeDAO.getInstance().get(form.getConsent()));
 	        
 	        io.setByReservationOnly(form.isByReservationOnly());

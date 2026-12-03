@@ -402,7 +402,7 @@ public abstract class Location extends BaseLocation implements Comparable {
 		hibSession.saveOrUpdate(department);
 		List roomPrefs = hibSession.
 			createQuery("select distinct rp from RoomPref rp where rp.room.uniqueId=:locationId").
-			setInteger("locationId", getUniqueId().intValue()).
+			setLong("locationId", getUniqueId()).
 			list();
 		for (Iterator i=roomPrefs.iterator();i.hasNext();) {
 			RoomPref rp = (RoomPref)i.next();
@@ -436,7 +436,7 @@ public abstract class Location extends BaseLocation implements Comparable {
 			Building bldg = ((Room)this).getBuilding();
 			List bldgPrefs = hibSession.
 			createQuery("select distinct bp from BuildingPref bp where bp.building.uniqueId=:bldgId").
-			setInteger("bldgId", bldg.getUniqueId().intValue()).
+			setLong("bldgId", bldg.getUniqueId()).
 			list();
 			for (Iterator i=bldgPrefs.iterator();i.hasNext();) {
 				BuildingPref bp = (BuildingPref)i.next();

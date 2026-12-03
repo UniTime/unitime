@@ -313,8 +313,8 @@ public class Department extends BaseDepartment implements Comparable<Department>
 				"select distinct c from Class_ as c where (c.managingDept=:departmentId or (c.managingDept is null and c.controllingDept=:departmentId)) and "+
 				"not exists (from c.assignments as a where a.solution=:solutionId)"
 				).
-		setLong("departmentId", getUniqueId().longValue()).
-		setInteger("solutionId", solution.getUniqueId().intValue()).
+		setLong("departmentId", getUniqueId()).
+		setLong("solutionId", solution.getUniqueId()).
 		list();
 	}
 	
