@@ -380,11 +380,11 @@ public class DatePattern extends BaseDatePattern implements Comparable<DatePatte
 		HashSet<Class_> classes = new HashSet<Class_>(
 				DatePatternDAO.getInstance().getSession().
 				createQuery("select distinct c from Class_ as c inner join c.datePattern as dp where dp.uniqueId=:uniqueId", Class_.class).
-				setParameter("uniqueId", uniqueId.intValue()).setCacheable(true).list());
+				setParameter("uniqueId", uniqueId).setCacheable(true).list());
 		for (SchedulingSubpart s :
 			DatePatternDAO.getInstance().getSession().
 			createQuery("select distinct s from SchedulingSubpart as s inner join s.datePattern as dp where dp.uniqueId=:uniqueId", SchedulingSubpart.class).
-			setParameter("uniqueId", uniqueId.intValue()).setCacheable(true).list()) {
+			setParameter("uniqueId", uniqueId).setCacheable(true).list()) {
 			for (Class_ c : s.getClasses()) {
 				if (c.getDatePattern()==null)
 					classes.add(c);

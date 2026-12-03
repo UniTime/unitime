@@ -31,6 +31,20 @@
 	<category>
 		<title>Administration</title>
 		<item>
+			<name>Code Cleanup: Unique IDs</name>
+			<description>
+				<line>Fixed a few more places where unique IDs were converted or checked as integers (causing issues when the unique IDs get over 2,147,483,647).</line>
+			</description>
+		</item>
+	</category>
+</release>
+
+<release>
+	<version>4.8.233</version>
+	<release-date>Tue, 24 Nov 2026</release-date>
+	<category>
+		<title>Administration</title>
+		<item>
 			<name>Various Pages</name>
 			<description>
 				<line>A number of security updates following the recent advisories.</line>
