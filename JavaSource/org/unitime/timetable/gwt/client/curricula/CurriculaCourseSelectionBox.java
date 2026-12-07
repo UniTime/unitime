@@ -30,10 +30,18 @@ import org.unitime.timetable.gwt.client.widgets.CourseFinderDialog;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderFactory;
 import org.unitime.timetable.gwt.client.widgets.CourseSelectionSuggestBox;
 import org.unitime.timetable.gwt.client.widgets.DataProvider;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CourseInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.FindCurriculaForACourseRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.FindCurriculaForACourseResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.ListClassesRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.ListClassesResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.ListCourseOfferingsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.ListCourseOfferingsResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.RetrieveCourseDetailsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.RetrieveCourseDetailsResponse;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.ClassAssignment;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.CourseAssignment;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
@@ -45,7 +53,7 @@ import com.google.gwt.user.client.rpc.AsyncCallback;
  * @author Tomas Muller
  */
 public class CurriculaCourseSelectionBox extends CourseSelectionSuggestBox {
-	private final CurriculaServiceAsync iCurriculaService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
+	private static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	
 	public CurriculaCourseSelectionBox() {
 		this(true, false);
@@ -59,29 +67,65 @@ public class CurriculaCourseSelectionBox extends CourseSelectionSuggestBox {
 				CourseFinderCourses courses = new CourseFinderCourses();
 				courses.setDataProvider(new DataProvider<String, Collection<CourseAssignment>>() {
 					@Override
-					public void getData(String source, AsyncCallback<Collection<CourseAssignment>> callback) {
-						iCurriculaService.listCourseOfferings(source, null, includeNotOffered, checkDepartment, callback);
+					public void getData(final String source, final AsyncCallback<Collection<CourseAssignment>> callback) {
+						RPC.execute(new ListCourseOfferingsRequest(source, null, includeNotOffered, checkDepartment), new AsyncCallback<ListCourseOfferingsResponse>() {
+							@Override
+							public void onFailure(Throwable error) {
+								callback.onFailure(error);
+							}
+							@Override
+							public void onSuccess(ListCourseOfferingsResponse response) {
+								callback.onSuccess(response.getValue());
+							}
+						});
 					}
 				});
 				CourseFinderDetails details = new CourseFinderDetails();
 				details.setDataProvider(new DataProvider<CourseAssignment, String>() {
 					@Override
-					public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-						iCurriculaService.retrieveCourseDetails(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+					public void getData(final CourseAssignment source, final AsyncCallback<String> callback) {
+						RPC.execute(new RetrieveCourseDetailsRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), new AsyncCallback<RetrieveCourseDetailsResponse>() {
+							@Override
+							public void onFailure(Throwable error) {
+								callback.onFailure(error);
+							}
+							@Override
+							public void onSuccess(RetrieveCourseDetailsResponse response) {
+								callback.onSuccess(response.getValue());
+							}
+						});
 					}
 				});
 				CourseFinderClasses classes = new CourseFinderClasses(false);
 				classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
 					@Override
-					public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-						iCurriculaService.listClasses(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+					public void getData(final CourseAssignment source, final AsyncCallback<Collection<ClassAssignment>> callback) {
+						RPC.execute(new ListClassesRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), new AsyncCallback<ListClassesResponse>() {
+							@Override
+							public void onFailure(Throwable error) {
+								callback.onFailure(error);
+							}
+							@Override
+							public void onSuccess(ListClassesResponse response) {
+								callback.onSuccess(response.getValue());
+							}
+						});
 					}
 				});
 				CourseFinderCurricula curricula = new CourseFinderCurricula();
 				curricula.setDataProvider(new DataProvider<CourseAssignment, TreeSet<CurriculumInterface>>() {
 					@Override
-					public void getData(CourseAssignment source, AsyncCallback<TreeSet<CurriculumInterface>> callback) {
-						iCurriculaService.findCurriculaForACourse(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+					public void getData(final CourseAssignment source, final AsyncCallback<TreeSet<CurriculumInterface>> callback) {
+						RPC.execute(new FindCurriculaForACourseRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), new AsyncCallback<FindCurriculaForACourseResponse>() {
+							@Override
+							public void onFailure(Throwable error) {
+								callback.onFailure(error);
+							}
+							@Override
+							public void onSuccess(FindCurriculaForACourseResponse response) {
+								callback.onSuccess(response.getValue());
+							}
+						});
 					}
 				});
 				courses.setCourseDetails(details, classes, curricula);				
@@ -93,8 +137,17 @@ public class CurriculaCourseSelectionBox extends CourseSelectionSuggestBox {
 
 		setSuggestions(new DataProvider<String, Collection<CourseAssignment>>() {
 			@Override
-			public void getData(String source, AsyncCallback<Collection<CourseAssignment>> callback) {
-				iCurriculaService.listCourseOfferings(source, 20, includeNotOffered, checkDepartment, callback);
+			public void getData(final String source, final AsyncCallback<Collection<CourseAssignment>> callback) {
+				RPC.execute(new ListCourseOfferingsRequest(source, 20, includeNotOffered, checkDepartment), new AsyncCallback<ListCourseOfferingsResponse>() {
+					@Override
+					public void onFailure(Throwable error) {
+						callback.onFailure(error);
+					}
+					@Override
+					public void onSuccess(ListCourseOfferingsResponse response) {
+						callback.onSuccess(response.getValue());
+					}
+				});
 			}
 		});
 	}

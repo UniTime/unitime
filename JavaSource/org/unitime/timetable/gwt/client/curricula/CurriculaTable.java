@@ -38,15 +38,31 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeTable.HintProvider;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.MouseClickListener;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.TableEvent;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader.Operation;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumClassificationInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumFilterRpcRequest;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.DepartmentInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.DeleteCurriculaRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.DeleteCurriculaResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.FindCurriculaRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.FindCurriculaResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.IsAdminRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.IsAdminResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadClassificationsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadClassificationsResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.MakeupCurriculaFromLastLikeDemandsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.MakeupCurriculaFromLastLikeDemandsResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.MergeCurriculaRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.MergeCurriculaResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.PopulateCourseProjectedDemandsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.PopulateCourseProjectedDemandsResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.UpdateCurriculaByProjectionsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.UpdateCurriculaByProjectionsResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.dom.client.Style.Overflow;
@@ -81,14 +97,13 @@ import com.google.gwt.user.client.ui.Widget;
 public class CurriculaTable extends Composite {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
 	public static final GwtResources RESOURCES =  GWT.create(GwtResources.class);
-	
-	private final CurriculaServiceAsync iService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
+	private static GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private UniTimeTable<CurriculumInterface> iTable = null;
 	private CurriculumFilterRpcRequest iLastQuery = null;
 	private AriaButton iOperations = null;
 	
-	private AsyncCallback<List<CurriculumClassificationInterface>> iLoadClassifications;
+	private AsyncCallback<LoadClassificationsResponse> iLoadClassifications;
 	
 	private List<CurriculumClickHandler> iCurriculumClickHandlers = new ArrayList<CurriculumClickHandler>();
 	
@@ -136,9 +151,10 @@ public class CurriculaTable extends Composite {
 
 		initWidget(iTable);
 		
-		iLoadClassifications = new AsyncCallback<List<CurriculumClassificationInterface>>() {
+		iLoadClassifications = new AsyncCallback<LoadClassificationsResponse>() {
 			public void onFailure(Throwable caught) {}
-			public void onSuccess(List<CurriculumClassificationInterface> classifications) {
+			public void onSuccess(LoadClassificationsResponse response) {
+				List<CurriculumInterface.CurriculumClassificationInterface> classifications = response.getValue();
 				if (iTable.getRowCount() <= 1) return;
 				List<Integer> rows = new ArrayList<Integer>();
 				CurriculumInterface last = null;
@@ -187,7 +203,7 @@ public class CurriculaTable extends Composite {
 					if (noEnrl.size() >= 10) break;
 				}
 				if (!noEnrl.isEmpty())
-					iService.loadClassifications(noEnrl, iLoadClassifications);
+					RPC.execute(new LoadClassificationsRequest(noEnrl), iLoadClassifications);
 				else {
 					int sortBy = CurriculumCookie.getInstance().getSortBy();
 					if (sortBy != 0) {
@@ -208,15 +224,14 @@ public class CurriculaTable extends Composite {
 		iClassificationsPopup = new PopupPanel();
 		iClassificationsPopup.setWidget(iClassifications);
 		iClassificationsPopup.setStyleName("unitime-PopupHint");
-		
-		iService.isAdmin(new AsyncCallback<Boolean>() {
+		RPC.execute(new IsAdminRequest(), new AsyncCallback<IsAdminResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(Boolean result) {
-				iIsAdmin = result;
-			}			
+			public void onSuccess(IsAdminResponse result) {
+				iIsAdmin = result.getValue();
+			}
 		});
 		
 		iTable.setHintProvider(new HintProvider<CurriculumInterface>() {
@@ -408,7 +423,7 @@ public class CurriculaTable extends Composite {
 		}
 		
 		if (!ids.isEmpty())
-			iService.loadClassifications(ids, iLoadClassifications);
+			RPC.execute(new LoadClassificationsRequest(ids), iLoadClassifications);
 		
 		iTable.setColumnVisible(iTable.getCellCount(0) - 7, CurriculumCookie.getInstance().isShowLast());
 		iTable.setColumnVisible(iTable.getCellCount(0) - 6, CurriculumCookie.getInstance().isShowProjected());
@@ -423,14 +438,14 @@ public class CurriculaTable extends Composite {
 		iLastQuery = filter;
 		iTable.clearTable(1);
 		LoadingWidget.getInstance().show(MESSAGES.waitLoadingCurricula());
-		iService.findCurricula(filter, new AsyncCallback<TreeSet<CurriculumInterface>>() {
+		RPC.execute(new FindCurriculaRequest(filter), new AsyncCallback<FindCurriculaResponse>() {
 			
 			@Override
-			public void onSuccess(TreeSet<CurriculumInterface> result) {
+			public void onSuccess(FindCurriculaResponse result) {
 				LoadingWidget.getInstance().hide();
-				populate(result, true);
+				populate(result.getValue(), true);
 				if (callback != null)
-					callback.onSuccess(result);
+					callback.onSuccess(result.getValue());
 			}
 			
 			@Override
@@ -733,7 +748,7 @@ public class CurriculaTable extends Composite {
 					if (!deleteIds.isEmpty()) {
 						if (Window.confirm(deleteIds.size() == 1 ? MESSAGES.confirmDeleteSelectedCurriculum() : MESSAGES.confirmDeleteSelectedCurricula())) {
 							LoadingWidget.getInstance().show(MESSAGES.waitDeletingSelectedCurricula());
-							iService.deleteCurricula(deleteIds, new AsyncCallback<Boolean>() {
+							RPC.execute(new DeleteCurriculaRequest(deleteIds), new AsyncCallback<DeleteCurriculaResponse>() {
 
 								@Override
 								public void onFailure(Throwable caught) {
@@ -743,7 +758,7 @@ public class CurriculaTable extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Boolean result) {
+								public void onSuccess(DeleteCurriculaResponse result) {
 									LoadingWidget.getInstance().hide();
 									iSelectedCurricula.clear();
 									query(iLastQuery, null);
@@ -789,7 +804,7 @@ public class CurriculaTable extends Composite {
 					if (!mergeIds.isEmpty()) {
 						if (Window.confirm(mergeIds.size() == 1 ? MESSAGES.confirmMergeSelectedCurriculum() : MESSAGES.confirmMergeSelectedCurricula())) {
 							LoadingWidget.getInstance().show(MESSAGES.waitMergingSelectedCurricula());
-							iService.mergeCurricula(mergeIds, new AsyncCallback<Boolean>() {
+							RPC.execute(new MergeCurriculaRequest(mergeIds), new AsyncCallback<MergeCurriculaResponse>() {
 
 								@Override
 								public void onFailure(Throwable caught) {
@@ -799,7 +814,7 @@ public class CurriculaTable extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Boolean result) {
+								public void onSuccess(MergeCurriculaResponse result) {
 									LoadingWidget.getInstance().hide();
 									iSelectedCurricula.clear();
 									query(iLastQuery, null);
@@ -848,7 +863,7 @@ public class CurriculaTable extends Composite {
 					if (iSelectedCurricula.isEmpty()) curIds = null;
 					if (Window.confirm(curIds == null ? iIsAdmin ? MESSAGES.confirmUpdateAllCurricula() : MESSAGES.confirmUpdateYourCurricula() : curIds.size() == 1 ? MESSAGES.confirmUpdateSelectedCurriculum() : MESSAGES.confirmUpdateSelectedCurricula())) {
 						LoadingWidget.getInstance().show(MESSAGES.waitUpdatingCurricula(), 300000);
-						iService.updateCurriculaByProjections(curIds, false, new AsyncCallback<Boolean>() {
+						RPC.execute(new UpdateCurriculaByProjectionsRequest(curIds, false), new AsyncCallback<UpdateCurriculaByProjectionsResponse>() {
 							@Override
 							public void onFailure(Throwable caught) {
 								LoadingWidget.getInstance().hide();
@@ -857,7 +872,7 @@ public class CurriculaTable extends Composite {
 							}
 
 							@Override
-							public void onSuccess(Boolean result) {
+							public void onSuccess(UpdateCurriculaByProjectionsResponse result) {
 								LoadingWidget.getInstance().hide();
 								query(iLastQuery, null);
 							}
@@ -886,7 +901,7 @@ public class CurriculaTable extends Composite {
 					if (iSelectedCurricula.isEmpty()) curIds = null;
 					if (Window.confirm(curIds == null ? iIsAdmin ? MESSAGES.confirmUpdateAllCurricula() : MESSAGES.confirmUpdateYourCurricula() : curIds.size() == 1 ? MESSAGES.confirmUpdateSelectedCurriculum() : MESSAGES.confirmUpdateSelectedCurricula())) {
 						LoadingWidget.getInstance().show(MESSAGES.waitUpdatingCurricula(), 300000);
-						iService.updateCurriculaByProjections(curIds, true, new AsyncCallback<Boolean>() {
+						RPC.execute(new UpdateCurriculaByProjectionsRequest(curIds, true), new AsyncCallback<UpdateCurriculaByProjectionsResponse>() {
 							@Override
 							public void onFailure(Throwable caught) {
 								LoadingWidget.getInstance().hide();
@@ -895,7 +910,7 @@ public class CurriculaTable extends Composite {
 							}
 
 							@Override
-							public void onSuccess(Boolean result) {
+							public void onSuccess(UpdateCurriculaByProjectionsResponse result) {
 								LoadingWidget.getInstance().hide();
 								query(iLastQuery, null);
 							}
@@ -922,7 +937,7 @@ public class CurriculaTable extends Composite {
 				public void execute() {
 					if (Window.confirm(MESSAGES.confirmPopulateProjectedDemands())) {
 						LoadingWidget.getInstance().show(MESSAGES.waitPopulatingProjectedDemands());
-						iService.populateCourseProjectedDemands(false, new AsyncCallback<Boolean>(){
+						RPC.execute(new PopulateCourseProjectedDemandsRequest(false), new AsyncCallback<PopulateCourseProjectedDemandsResponse>(){
 
 							@Override
 							public void onFailure(Throwable caught) {
@@ -931,7 +946,7 @@ public class CurriculaTable extends Composite {
 							}
 
 							@Override
-							public void onSuccess(Boolean result) {
+							public void onSuccess(PopulateCourseProjectedDemandsResponse result) {
 								LoadingWidget.getInstance().hide();
 								iSelectedCurricula.clear();
 								query(iLastQuery, null);
@@ -958,7 +973,7 @@ public class CurriculaTable extends Composite {
 				public void execute() {
 					if (Window.confirm(MESSAGES.confirmPopulateProjectedDemands())) {
 						LoadingWidget.getInstance().show(MESSAGES.waitPopulatingProjectedDemands());
-						iService.populateCourseProjectedDemands(true, new AsyncCallback<Boolean>(){
+						RPC.execute(new PopulateCourseProjectedDemandsRequest(true), new AsyncCallback<PopulateCourseProjectedDemandsResponse>(){
 							@Override
 							public void onFailure(Throwable caught) {
 								UniTimeNotifications.error(MESSAGES.failedToPopulateProjectedDemands(caught.getMessage()), caught);
@@ -966,7 +981,7 @@ public class CurriculaTable extends Composite {
 							}
 
 							@Override
-							public void onSuccess(Boolean result) {
+							public void onSuccess(PopulateCourseProjectedDemandsResponse result) {
 								LoadingWidget.getInstance().hide();
 								iSelectedCurricula.clear();
 								query(iLastQuery, null);
@@ -995,7 +1010,7 @@ public class CurriculaTable extends Composite {
 					if (Window.confirm(MESSAGES.confirmDeleteAllCurricula())) {
 						if (Window.confirm(MESSAGES.confirmDeleteAllCurriculaSecondWarning())) {
 							LoadingWidget.getInstance().show(MESSAGES.waitCreatingAllCurricula(), 300000);
-							iService.makeupCurriculaFromLastLikeDemands(true, new AsyncCallback<Boolean>(){
+							RPC.execute(new MakeupCurriculaFromLastLikeDemandsRequest(true), new AsyncCallback<MakeupCurriculaFromLastLikeDemandsResponse>(){
 
 								@Override
 								public void onFailure(Throwable caught) {
@@ -1005,7 +1020,7 @@ public class CurriculaTable extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Boolean result) {
+								public void onSuccess(MakeupCurriculaFromLastLikeDemandsResponse result) {
 									LoadingWidget.getInstance().hide();
 									iSelectedCurricula.clear();
 									query(iLastQuery, null);
@@ -1039,7 +1054,7 @@ public class CurriculaTable extends Composite {
 					if (Window.confirm(MESSAGES.confirmDeleteAllCurricula())) {
 						if (Window.confirm(MESSAGES.confirmDeleteAllCurriculaSecondWarning())) {
 							LoadingWidget.getInstance().show(MESSAGES.waitCreatingAllCurricula(), 300000);
-							iService.makeupCurriculaFromLastLikeDemands(false, new AsyncCallback<Boolean>(){
+							RPC.execute(new MakeupCurriculaFromLastLikeDemandsRequest(false), new AsyncCallback<MakeupCurriculaFromLastLikeDemandsResponse>(){
 
 								@Override
 								public void onFailure(Throwable caught) {
@@ -1049,7 +1064,7 @@ public class CurriculaTable extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Boolean result) {
+								public void onSuccess(MakeupCurriculaFromLastLikeDemandsResponse result) {
 									LoadingWidget.getInstance().hide();
 									iSelectedCurricula.clear();
 									query(iLastQuery, null);

@@ -41,13 +41,17 @@ import org.unitime.timetable.gwt.command.client.GwtRpcService;
 import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculaException;
 import org.unitime.timetable.gwt.shared.UserDataInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicAreaInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.MajorInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.CanEditProjectionRulesRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.CanEditProjectionRulesResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadProjectionRulesRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadProjectionRulesResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.SaveProjectionRulesRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.SaveProjectionRulesResponse;
 import org.unitime.timetable.gwt.shared.UserDataInterface.GetUserDataRpcRequest;
 import org.unitime.timetable.gwt.shared.UserDataInterface.SetUserDataRpcRequest;
 
@@ -90,7 +94,6 @@ public class CurriculumProjectionRulesPage extends Composite {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
 	public static final GwtResources RESOURCES =  GWT.create(GwtResources.class);
 	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
-	private final CurriculaServiceAsync iService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
 	private static NumberFormat NF = NumberFormat.getFormat("##0.0");
 
 	private MyFlexTable iTable;
@@ -113,7 +116,7 @@ public class CurriculumProjectionRulesPage extends Composite {
 			@Override
 			public void onClick(ClickEvent event) {
 				LoadingWidget.getInstance().show(MESSAGES.waitSavingCurriculumProjectionRules());
-				iService.saveProjectionRules(iRules, new AsyncCallback<Boolean>() {
+				RPC.execute(new SaveProjectionRulesRequest(iRules), new AsyncCallback<SaveProjectionRulesResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						iHeader.setErrorMessage(MESSAGES.failedToSaveCurriculumProjectionRules(caught.getMessage()));
@@ -124,7 +127,7 @@ public class CurriculumProjectionRulesPage extends Composite {
 						}
 					}
 					@Override
-					public void onSuccess(Boolean result) {
+					public void onSuccess(SaveProjectionRulesResponse result) {
 						iHeader.clearMessage();
 						LoadingWidget.getInstance().hide();
 						ProjectionRulesEvent e = new ProjectionRulesEvent();
@@ -228,7 +231,7 @@ public class CurriculumProjectionRulesPage extends Composite {
 		iHeader.setEnabled("print", false);
 
 		LoadingWidget.getInstance().show(MESSAGES.waitLoadingCurriculumProjectionRules());
-		iService.loadProjectionRules(new AsyncCallback<HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>>>() {
+		RPC.execute(new LoadProjectionRulesRequest() ,new AsyncCallback<LoadProjectionRulesResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				iHeader.setErrorMessage(MESSAGES.failedToLoadCurriculumProjectionRules(caught.getMessage()));
@@ -240,8 +243,8 @@ public class CurriculumProjectionRulesPage extends Composite {
 				ToolBox.checkAccess(caught);
 			}
 			@Override
-			public void onSuccess(HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> result) {
-				iRules = result;
+			public void onSuccess(LoadProjectionRulesResponse result) {
+				iRules = result.getValue();
 				GetUserDataRpcRequest ordRequest = new GetUserDataRpcRequest();
 				ordRequest.add("CurProjRules.Order");
 				for (AcademicAreaInterface area: iRules.keySet())
@@ -266,13 +269,13 @@ public class CurriculumProjectionRulesPage extends Composite {
 		try {
 			refreshTable();
 			
-			iService.canEditProjectionRules(new AsyncCallback<Boolean>() {
+			RPC.execute(new CanEditProjectionRulesRequest(), new AsyncCallback<CanEditProjectionRulesResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 				}
 				@Override
-				public void onSuccess(Boolean result) {
-					if (result) {
+				public void onSuccess(CanEditProjectionRulesResponse result) {
+					if (result.getValue()) {
 						if (iHeader.isEnabled("close")) {
 							iHeader.setEnabled("save", true);
 							iEditable = true;

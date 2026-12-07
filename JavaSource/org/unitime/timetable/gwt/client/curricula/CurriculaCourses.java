@@ -42,9 +42,9 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeTable.HasCellAlignment;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.HintProvider;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.TableEvent;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader.Operation;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
@@ -52,6 +52,8 @@ import org.unitime.timetable.gwt.shared.CurriculumInterface.CourseInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumCourseGroupInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumCourseInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumStudentsInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.GetCourseWidthRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.GetCourseWidthResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.Scheduler;
@@ -89,7 +91,7 @@ import com.google.gwt.user.client.ui.Widget;
  */
 public class CurriculaCourses extends Composite implements SimpleForm.HasMobileScroll {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
-	private final CurriculaServiceAsync iCurriculaService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
+	private static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	private UniTimeTable<String> iTable = null;
 	private String iCurriculumBoxWidth = "130px";
 	
@@ -205,10 +207,11 @@ public class CurriculaCourses extends Composite implements SimpleForm.HasMobileS
 				return null;
 			}
 		});
-		iCurriculaService.getCourseWidth(new AsyncCallback<String>() {
+		RPC.execute(new GetCourseWidthRequest(), new AsyncCallback<GetCourseWidthResponse>() {
 			
 			@Override
-			public void onSuccess(String ret) {
+			public void onSuccess(GetCourseWidthResponse response) {
+				String ret = (response == null ? null : response.getValue());
 				if (ret != null && ret != null && ret.length() > 0) {
 					iCurriculumBoxWidth = ret;
 					for (int row = iTable.getRowCount() - 1; row > 0; row --) {

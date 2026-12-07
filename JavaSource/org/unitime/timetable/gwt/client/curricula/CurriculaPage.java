@@ -38,12 +38,20 @@ import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
-import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicAreaInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
-import org.unitime.timetable.gwt.shared.CurriculumInterface.DepartmentInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.CanAddCurriculumRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.CanAddCurriculumResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LastCurriculaFilterRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LastCurriculaFilterResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadAcademicAreasRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadAcademicAreasResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadAcademicClassificationsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadAcademicClassificationsResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadCurriculumRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadCurriculumResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadDepartmentsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadDepartmentsResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.Scheduler;
@@ -84,8 +92,6 @@ public class CurriculaPage extends Composite {
 	private SimplePanel iPanel = null;
 	private FilterPanel iFilterPanel = null;
 	
-	private final CurriculaServiceAsync iService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
-	
 	private CurriculumEdit iCurriculumPanel = null;
 	private ClassificationsEdit iClassificationsEdit = null;
 	
@@ -114,13 +120,13 @@ public class CurriculaPage extends Composite {
 		iNew.setEnabled(false);
 		iNew.addStyleName("unitime-NoPrint");
 		iFilterPanel.addRight(iNew);
-		iService.canAddCurriculum(new AsyncCallback<Boolean>() {
+		RPC.execute(new CanAddCurriculumRequest(), new AsyncCallback<CanAddCurriculumResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(Boolean result) {
-				iNew.setEnabled(result);
+			public void onSuccess(CanAddCurriculumResponse result) {
+				iNew.setEnabled(result != null && result.getValue());
 			}
 		});
 				
@@ -195,12 +201,12 @@ public class CurriculaPage extends Composite {
 			iFilter.setValue(Window.Location.getParameter("q"), true);
 			loadCurricula();
 		} else {
-			iService.lastCurriculaFilter(new AsyncCallback<String>() {
+			RPC.execute(new LastCurriculaFilterRequest(), new AsyncCallback<LastCurriculaFilterResponse>() {
 				
 				@Override
-				public void onSuccess(String result) {
+				public void onSuccess(LastCurriculaFilterResponse result) {
 					if (iFilter.getValue().isEmpty()) {
-						iFilter.setValue(result, true);
+						iFilter.setValue(result.getValue(), true);
 						if (CONSTANTS.searchWhenPageIsLoaded())
 							loadCurricula();
 					}
@@ -221,14 +227,14 @@ public class CurriculaPage extends Composite {
 				String command = event.getValue();
 				if (command.startsWith("detail=")) {
 					showLoading(MESSAGES.waitLoadingCurriculum());
-					iService.loadCurriculum(Long.parseLong(command.substring("detail=".length())), new AsyncCallback<CurriculumInterface>() {
+					RPC.execute(new LoadCurriculumRequest(Long.parseLong(command.substring("detail=".length()))), new AsyncCallback<LoadCurriculumResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							hideLoading();
 						}
 						@Override
-						public void onSuccess(CurriculumInterface result) {
-							iCurriculumPanel.edit(result, true);
+						public void onSuccess(LoadCurriculumResponse result) {
+							iCurriculumPanel.edit(result.getValue(), true);
 							iPanel.setWidget(iCurriculumPanel);
 							hideLoading();
 							Client.fireGwtPageChanged(new GwtPageChangeEvent());
@@ -258,7 +264,7 @@ public class CurriculaPage extends Composite {
 			@Override
 			public void onClick(CurriculaTable.CurriculumClickedEvent evt) {
 				showLoading(MESSAGES.waitLoadingCurriculumWithName(evt.getCurriculum().getName()));
-				iService.loadCurriculum(evt.getCurriculum().getId(), new AsyncCallback<CurriculumInterface>() {
+				RPC.execute(new LoadCurriculumRequest(evt.getCurriculum().getId()), new AsyncCallback<LoadCurriculumResponse>() {
 
 					@Override
 					public void onFailure(Throwable caught) {
@@ -266,9 +272,9 @@ public class CurriculaPage extends Composite {
 					}
 
 					@Override
-					public void onSuccess(CurriculumInterface result) {
-						History.newItem("detail=" + result.getId(), false);
-						iCurriculumPanel.edit(result, true);
+					public void onSuccess(LoadCurriculumResponse result) {
+						History.newItem("detail=" + result.getValue().getId(), false);
+						iCurriculumPanel.edit(result.getValue(), true);
 						iPanel.setWidget(iCurriculumPanel);
 						hideLoading();
 						Client.fireGwtPageChanged(new GwtPageChangeEvent());
@@ -352,32 +358,32 @@ public class CurriculaPage extends Composite {
 		});
 		
 
-		iService.loadAcademicAreas(new AsyncCallback<TreeSet<AcademicAreaInterface>>() {
+		RPC.execute(new LoadAcademicAreasRequest(), new AsyncCallback<LoadAcademicAreasResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(TreeSet<AcademicAreaInterface> result) {
-				iCurriculumPanel.setupAreas(result);
+			public void onSuccess(LoadAcademicAreasResponse result) {
+				iCurriculumPanel.setupAreas(result.getValue());
 			}
 		});
-		iService.loadDepartments(new AsyncCallback<TreeSet<DepartmentInterface>>() {
+		RPC.execute(new LoadDepartmentsRequest(), new AsyncCallback<LoadDepartmentsResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(TreeSet<DepartmentInterface> result) {
-				iCurriculumPanel.setupDepartments(result);
+			public void onSuccess(LoadDepartmentsResponse result) {
+				iCurriculumPanel.setupDepartments(result.getValue());
 			}
 		});
-		iService.loadAcademicClassifications(new AsyncCallback<TreeSet<AcademicClassificationInterface>>() {
+		RPC.execute(new LoadAcademicClassificationsRequest(), new AsyncCallback<LoadAcademicClassificationsResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(TreeSet<AcademicClassificationInterface> result) {
-				iCurriculumPanel.setupClassifications(result);
-				iCurriculaTable.setup(new ArrayList<AcademicClassificationInterface>(result));
+			public void onSuccess(LoadAcademicClassificationsResponse result) {
+				iCurriculumPanel.setupClassifications(result.getValue());
+				iCurriculaTable.setup(new ArrayList<AcademicClassificationInterface>(result.getValue()));
 			}
 		});
 		

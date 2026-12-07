@@ -41,12 +41,14 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeTable.MouseOutListener;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.MouseOverListener;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.TableEvent;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader.Operation;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumClassificationInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.SaveClassificationsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.SaveClassificationsResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ChangeEvent;
@@ -70,7 +72,7 @@ import com.google.gwt.user.client.ui.Widget;
  */
 public class ClassificationsEdit extends Composite {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
-	private final CurriculaServiceAsync iService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
+	private static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private SimpleForm iPanel;
 	private UniTimeHeaderPanel iHeaderPanel = null;
@@ -87,7 +89,7 @@ public class ClassificationsEdit extends Composite {
 			@Override
 			public void onClick(ClickEvent event) {
 				LoadingWidget.getInstance().show(MESSAGES.waitSavingData());
-				iService.saveClassifications(iTable.getData(), new AsyncCallback<Boolean>() {
+				RPC.execute(new SaveClassificationsRequest(iTable.getData()), new AsyncCallback<SaveClassificationsResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						LoadingWidget.getInstance().hide();
@@ -95,7 +97,7 @@ public class ClassificationsEdit extends Composite {
 						UniTimeNotifications.error(MESSAGES.failedToSaveCurricula(caught.getMessage()), caught);
 					}
 					@Override
-					public void onSuccess(Boolean result) {
+					public void onSuccess(SaveClassificationsResponse result) {
 						LoadingWidget.getInstance().hide();
 						iHeaderPanel.clearMessage();
 						EditFinishedEvent e = new EditFinishedEvent();
