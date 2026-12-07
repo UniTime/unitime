@@ -24,22 +24,25 @@ import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.TreeSet;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.unitime.timetable.api.ApiConnector;
 import org.unitime.timetable.api.ApiHelper;
-import org.unitime.timetable.gwt.server.CurriculaServlet;
+import org.unitime.timetable.gwt.command.server.GwtRpcImplementation;
 import org.unitime.timetable.gwt.server.Query;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicAreaInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumFilterRpcRequest;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.DepartmentInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.MajorInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadCurriculumRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadCurriculumResponse;
 import org.unitime.timetable.gwt.shared.EventInterface.FilterRpcRequest;
 import org.unitime.timetable.model.Curriculum;
 import org.unitime.timetable.model.Department;
 import org.unitime.timetable.model.PosMajor;
 import org.unitime.timetable.model.dao.CurriculumDAO;
-import org.unitime.timetable.security.SessionContext;
 import org.unitime.timetable.security.rights.Right;
 import org.unitime.timetable.server.curricula.CurriculumFilterBackend;
 import org.unitime.timetable.util.Constants;
@@ -50,6 +53,12 @@ import org.unitime.timetable.util.Constants;
 @Service("/api/curricula")
 public class CurriculaConnector extends ApiConnector {
 	
+	@Autowired private ApplicationContext applicationContext;
+	
+	protected GwtRpcImplementation<LoadCurriculumRequest, LoadCurriculumResponse> getLoadCurriculumService() {
+		return (GwtRpcImplementation<LoadCurriculumRequest, LoadCurriculumResponse>)applicationContext.getBean(LoadCurriculumRequest.class.getName());
+	}
+	
 	@Override
 	public void doGet(final ApiHelper helper) throws IOException {
 		Long curriculumId = helper.getOptinalParameterLong("id", null);
@@ -59,15 +68,7 @@ public class CurriculaConnector extends ApiConnector {
 				throw new IllegalArgumentException("Curriculum " + curriculumId + " does not exist.");
 			final Long sessionId = curriculum.getAcademicArea().getSessionId();
 			helper.getSessionContext().checkPermissionAnyAuthority(sessionId, "Session", Right.ApiRetrieveCurricula);
-			
-			CurriculaServlet servlet = new CurriculaServlet() {
-	    		@Override
-	    		protected SessionContext getSessionContext() { return helper.getSessionContext(); }
-	    		@Override
-	    		protected Long getAcademicSessionId() { return sessionId; }
-	    	};
-	    	
-	    	helper.setResponse(servlet.loadCurriculum(curriculumId));
+	    	helper.setResponse(getLoadCurriculumService().execute(new LoadCurriculumRequest(curriculumId), helper.getSessionContext()).getValue());
 	    	return;
 		}
 		
@@ -90,20 +91,11 @@ public class CurriculaConnector extends ApiConnector {
     	
     	helper.getSessionContext().checkPermissionAnyAuthority(sessionId, "Session", Right.ApiRetrieveCurricula);
     	
-    	CurriculaServlet servlet = null;
-    	if (helper.getOptinalParameterBoolean("details", false)) {
-        	servlet = new CurriculaServlet() {
-        		@Override
-        		protected SessionContext getSessionContext() { return helper.getSessionContext(); }
-        		@Override
-        		protected Long getAcademicSessionId() { return helper.getAcademicSessionId(); }
-        	};
-    	}
-    	
     	TreeSet<CurriculumInterface> results = new TreeSet<CurriculumInterface>();
 		for (Curriculum c: CurriculumFilterBackend.curricula(sessionId, filter.getOptions(), new Query(filter.getText()), -1, null, Department.findAll(sessionId))) {
-			if (servlet != null) {
-				results.add(servlet.loadCurriculum(c.getUniqueId()));
+			if (helper.getOptinalParameterBoolean("details", false)) {
+				results.add(getLoadCurriculumService().execute(new LoadCurriculumRequest(c.getUniqueId()), helper.getSessionContext()).getValue());
+				
 			} else {
 				CurriculumInterface ci = new CurriculumInterface();
 				ci.setId(c.getUniqueId());

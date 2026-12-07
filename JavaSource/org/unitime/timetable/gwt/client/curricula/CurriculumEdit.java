@@ -20,7 +20,6 @@
 package org.unitime.timetable.gwt.client.curricula;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -34,11 +33,11 @@ import org.unitime.timetable.gwt.client.widgets.SimpleForm;
 import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTextBox;
 import org.unitime.timetable.gwt.client.widgets.UniTimeWidget;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicAreaInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
@@ -47,6 +46,18 @@ import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumClassifica
 import org.unitime.timetable.gwt.shared.CurriculumInterface.CurriculumStudentsInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.DepartmentInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.MajorInterface;
+import org.unitime.timetable.gwt.shared.CurriculumServices.ComputeEnrollmentsAndLastLikesRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.ComputeEnrollmentsAndLastLikesResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.DeleteCurriculumRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.DeleteCurriculumResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadCurriculumRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadCurriculumResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadMajorsRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadMajorsResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadTemplateRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.LoadTemplateResponse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.SaveCurriculumRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.SaveCurriculumResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ChangeEvent;
@@ -73,7 +84,7 @@ public class CurriculumEdit extends Composite {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
 	protected static final GwtResources RESOURCES = GWT.create(GwtResources.class);
 	protected static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
-	private final CurriculaServiceAsync iService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
+	private static GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private SimpleForm iCurriculaTable;
 	
@@ -145,7 +156,7 @@ public class CurriculumEdit extends Composite {
 			public void onClick(ClickEvent event) {
 				if (saveCurriculum()) {
 					showLoading(MESSAGES.waitSavingCurriculum(iCurriculum.getName()));
-					iService.saveCurriculum(iCurriculum, new AsyncCallback<Long>() {
+					RPC.execute(new SaveCurriculumRequest(iCurriculum), new AsyncCallback<SaveCurriculumResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							hideLoading();
@@ -153,9 +164,9 @@ public class CurriculumEdit extends Composite {
 							UniTimeNotifications.error(MESSAGES.failedValidation(caught.getMessage()), caught);
 						}
 						@Override
-						public void onSuccess(Long result) {
+						public void onSuccess(SaveCurriculumResponse result) {
 							if (iMode == Mode.EDIT) { // back to details page
-								iCurriculum.setId(result);
+								iCurriculum.setId(result.getValue());
 								reload(Mode.DETAILS);
 								iSaved = true;
 							} else {
@@ -178,7 +189,7 @@ public class CurriculumEdit extends Composite {
 			public void onClick(ClickEvent event) {
 				if (!Window.confirm(MESSAGES.confirmDeleteThisCurriculum())) return;
 				showLoading(MESSAGES.waitDeletingCurriculum(iCurriculum.getName()));
-				iService.deleteCurriculum(iCurriculum.getId(), new AsyncCallback<Boolean>() {
+				RPC.execute(new DeleteCurriculumRequest(iCurriculum.getId()), new AsyncCallback<DeleteCurriculumResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						iTitleAndButtons.setErrorMessage(MESSAGES.failedDelete(iCurriculum.getName(), caught.getMessage()));
@@ -186,7 +197,7 @@ public class CurriculumEdit extends Composite {
 						hideLoading();
 					}
 					@Override
-					public void onSuccess(Boolean result) {
+					public void onSuccess(DeleteCurriculumResponse result) {
 						EditFinishedEvent e = new EditFinishedEvent();
 						for (EditFinishedHandler h: iEditFinishedHandlers) {
 							h.onDelete(e);
@@ -222,7 +233,7 @@ public class CurriculumEdit extends Composite {
 				if (getMode().isEditable()) {
 					if (saveCurriculum()) {
 						showLoading(MESSAGES.waitSavingCurriculum(iCurriculum.getName()));
-						iService.saveCurriculum(iCurriculum, new AsyncCallback<Long>() {
+						RPC.execute(new SaveCurriculumRequest(iCurriculum), new AsyncCallback<SaveCurriculumResponse>() {
 							@Override
 							public void onFailure(Throwable caught) {
 								hideLoading();
@@ -230,7 +241,7 @@ public class CurriculumEdit extends Composite {
 								UniTimeNotifications.error(MESSAGES.failedValidation(caught.getMessage()), caught);
 							}
 							@Override
-							public void onSuccess(Long result) {
+							public void onSuccess(SaveCurriculumResponse result) {
 								iSaved = false;
 								iCurriculum = next;
 								reload(iMode);
@@ -261,7 +272,7 @@ public class CurriculumEdit extends Composite {
 				if (getMode().isEditable()) {
 					if (saveCurriculum()) {
 						showLoading(MESSAGES.waitSavingCurriculum(iCurriculum.getName()));
-						iService.saveCurriculum(iCurriculum, new AsyncCallback<Long>() {
+						RPC.execute(new SaveCurriculumRequest(iCurriculum), new AsyncCallback<SaveCurriculumResponse>() {
 							@Override
 							public void onFailure(Throwable caught) {
 								hideLoading();
@@ -269,7 +280,7 @@ public class CurriculumEdit extends Composite {
 								UniTimeNotifications.error(MESSAGES.failedValidation(caught.getMessage()), caught);
 							}
 							@Override
-							public void onSuccess(Long result) {
+							public void onSuccess(SaveCurriculumResponse result) {
 								iSaved = false;
 								iCurriculum = previous;
 								reload(iMode);
@@ -587,10 +598,10 @@ public class CurriculumEdit extends Composite {
 	private void loadMajors(final boolean showEmptyCourses, final boolean changed) {
 		if (iCurriculumArea.getWidget().getSelectedIndex() > 0) {
 			showLoading("Loading majors ...");
-			iService.loadMajors(iCurriculum.getId(),
+			RPC.execute(new LoadMajorsRequest(iCurriculum.getId(),
 					Long.valueOf(iCurriculumArea.getWidget().getValue(iCurriculumArea.getWidget().getSelectedIndex())),
-					iMultipleMajor.getWidget().getValue(),
-					new AsyncCallback<TreeSet<MajorInterface>>() {
+					iMultipleMajor.getWidget().getValue()),
+					new AsyncCallback<LoadMajorsResponse>() {
 
 						@Override
 						public void onFailure(Throwable caught) {
@@ -598,7 +609,8 @@ public class CurriculumEdit extends Composite {
 						}
 
 						@Override
-						public void onSuccess(TreeSet<MajorInterface> result) {
+						public void onSuccess(LoadMajorsResponse response) {
+							TreeSet<MajorInterface> result = (response == null ? null : response.getValue());
 							if (result == null) {
 								iAreaHasNoMajors = true;
 								result = new TreeSet<MajorInterface>();
@@ -669,7 +681,7 @@ public class CurriculumEdit extends Composite {
 			if (majorIds.isEmpty() && !iMultipleMajor.getWidget().getValue() && !iAreaHasNoMajors) return;
 			
 			showLoading(MESSAGES.waitLoadingCourseEnrollments());
-			iService.computeEnrollmentsAndLastLikes(areaId, majorIds, iMultipleMajor.getWidget().getValue(), new AsyncCallback<HashMap<String,CurriculumStudentsInterface[]>>() {
+			RPC.execute(new ComputeEnrollmentsAndLastLikesRequest(areaId, majorIds, iMultipleMajor.getWidget().getValue()), new AsyncCallback<ComputeEnrollmentsAndLastLikesResponse>() {
 
 				@Override
 				public void onFailure(Throwable caught) {
@@ -677,13 +689,13 @@ public class CurriculumEdit extends Composite {
 				}
 
 				@Override
-				public void onSuccess(final HashMap<String, CurriculumStudentsInterface[]> result) {
+				public void onSuccess(final ComputeEnrollmentsAndLastLikesResponse result) {
 					if (iMultipleMajor.getWidget().getValue() && iMode.isEditable() && changed) {
-						iService.loadTemplate(areaId, majorIds, new AsyncCallback<CurriculumInterface>() {
+						RPC.execute(new LoadTemplateRequest(areaId, majorIds), new AsyncCallback<LoadTemplateResponse>() {
 							@Override
-							public void onSuccess(CurriculumInterface template) {
-								iCurriculumCourses.populateTemplate(template);
-								CurriculumStudentsInterface[] x = result.get("");
+							public void onSuccess(LoadTemplateResponse template) {
+								iCurriculumCourses.populateTemplate(template.getValue());
+								CurriculumStudentsInterface[] x = result.getValue().get("");
 								for (int col = 0; col < iClassifications.size(); col++) {
 									iCurriculumClasfTable.getWidget().setEnrollment(col, x == null || x[col] == null ? null : x[col].getEnrollment());
 									iCurriculumClasfTable.getWidget().setLastLike(col, x == null || x[col] == null ? null : x[col].getLastLike());
@@ -691,7 +703,7 @@ public class CurriculumEdit extends Composite {
 									iCurriculumClasfTable.getWidget().setRequested(col, x == null || x[col] == null ? null : x[col].getRequested());
 									iCurriculumClasfTable.getWidget().setSnapshotProjection(col, x == null || x[col] == null ? null : (!x[col].isSessionHasSnapshotData()? null : x[col].getSnapshotProjection()));
 								}
-								iCurriculumCourses.updateEnrollmentsAndLastLike(result, showEmptyCourses);
+								iCurriculumCourses.updateEnrollmentsAndLastLike(result.getValue(), showEmptyCourses);
 								if (iCurriculumClasfTable.isShowingAllColumns())
 									iCurriculumClasfTable.getWidget().showAllColumns();
 								else
@@ -702,7 +714,7 @@ public class CurriculumEdit extends Composite {
 							
 							@Override
 							public void onFailure(Throwable caught) {
-								CurriculumStudentsInterface[] x = result.get("");
+								CurriculumStudentsInterface[] x = result.getValue().get("");
 								for (int col = 0; col < iClassifications.size(); col++) {
 									iCurriculumClasfTable.getWidget().setEnrollment(col, x == null || x[col] == null ? null : x[col].getEnrollment());
 									iCurriculumClasfTable.getWidget().setLastLike(col, x == null || x[col] == null ? null : x[col].getLastLike());
@@ -710,7 +722,7 @@ public class CurriculumEdit extends Composite {
 									iCurriculumClasfTable.getWidget().setRequested(col, x == null || x[col] == null ? null : x[col].getRequested());
 									iCurriculumClasfTable.getWidget().setSnapshotProjection(col, x == null || x[col] == null ? null : (!x[col].isSessionHasSnapshotData() ? null : x[col].getSnapshotProjection()));
 													}
-								iCurriculumCourses.updateEnrollmentsAndLastLike(result, showEmptyCourses);
+								iCurriculumCourses.updateEnrollmentsAndLastLike(result.getValue(), showEmptyCourses);
 								if (iCurriculumClasfTable.isShowingAllColumns())
 									iCurriculumClasfTable.getWidget().showAllColumns();
 								else
@@ -720,7 +732,7 @@ public class CurriculumEdit extends Composite {
 							}
 						});
 					} else {
-						CurriculumStudentsInterface[] x = result.get("");
+						CurriculumStudentsInterface[] x = result.getValue().get("");
 						for (int col = 0; col < iClassifications.size(); col++) {
 							iCurriculumClasfTable.getWidget().setEnrollment(col, x == null || x[col] == null ? null : x[col].getEnrollment());
 							iCurriculumClasfTable.getWidget().setLastLike(col, x == null || x[col] == null ? null : x[col].getLastLike());
@@ -728,7 +740,7 @@ public class CurriculumEdit extends Composite {
 							iCurriculumClasfTable.getWidget().setRequested(col, x == null || x[col] == null ? null : x[col].getRequested());
 							iCurriculumClasfTable.getWidget().setSnapshotProjection(col, x == null || x[col] == null ? null : (!x[col].isSessionHasSnapshotData() ? null : x[col].getSnapshotProjection()));
 						}
-						iCurriculumCourses.updateEnrollmentsAndLastLike(result, showEmptyCourses);
+						iCurriculumCourses.updateEnrollmentsAndLastLike(result.getValue(), showEmptyCourses);
 						if (iCurriculumClasfTable.isShowingAllColumns())
 							iCurriculumClasfTable.getWidget().showAllColumns();
 						else
@@ -865,14 +877,14 @@ public class CurriculumEdit extends Composite {
 	
 	public void reload(final Mode mode) {
 		showLoading(MESSAGES.waitLoadingCurriculumWithName(iCurriculum.getName()));
-		iService.loadCurriculum(iCurriculum.getId(), new AsyncCallback<CurriculumInterface>() {
+		RPC.execute(new LoadCurriculumRequest(iCurriculum.getId()), new AsyncCallback<LoadCurriculumResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				hideLoading();
 			}
 			@Override
-			public void onSuccess(CurriculumInterface result) {
-				iCurriculum = result;
+			public void onSuccess(LoadCurriculumResponse result) {
+				iCurriculum = result.getValue();
 				loadCurriculum(mode);
 				hideLoading();
 			}

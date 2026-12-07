@@ -44,11 +44,11 @@ import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.CurriculaService;
-import org.unitime.timetable.gwt.services.CurriculaServiceAsync;
 import org.unitime.timetable.gwt.services.ReservationService;
 import org.unitime.timetable.gwt.services.ReservationServiceAsync;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
+import org.unitime.timetable.gwt.shared.CurriculumServices.GetCourseWidthRequest;
+import org.unitime.timetable.gwt.shared.CurriculumServices.GetCourseWidthResponse;
 import org.unitime.timetable.gwt.shared.PersonInterface;
 import org.unitime.timetable.gwt.shared.ReservationException;
 import org.unitime.timetable.gwt.shared.ReservationInterface;
@@ -118,7 +118,6 @@ public class ReservationEdit extends Composite {
 	private UniTimeWidget<TextArea> iStudentFilter;
 	
 	private final ReservationServiceAsync iReservationService = new org.unitime.timetable.gwt.services.XsrfReservationService(GWT.create(ReservationService.class));
-	private final CurriculaServiceAsync iCurriculaService = new org.unitime.timetable.gwt.services.XsrfCurriculaService(GWT.create(CurriculaService.class));
 	private int iStartDateLine, iExpirationLine, iReservedSpaceLine, iGroupLine, iCourseLine, iAreaLine, iStudentsLine, iCurriculumLine, iInclusionLine, iFilterLine;
 	
 	private CheckBox iCanOverlap, iMustBeUsed, iOverLimit, iAlwaysExpired;
@@ -336,9 +335,10 @@ public class ReservationEdit extends Composite {
 		
 		iCourseBox = new ReservationCourseSelectionBox();
 		iCourseBox.setWidth("130px");
-		iCurriculaService.getCourseWidth(new AsyncCallback<String>() {
+		RPC.execute(new GetCourseWidthRequest(), new AsyncCallback<GetCourseWidthResponse>() {
 			@Override
-			public void onSuccess(String ret) {
+			public void onSuccess(GetCourseWidthResponse response) {
+				String ret = (response == null ? null : response.getValue());
 				if (ret != null && ret != null && ret.length() > 0) {
 					iCourseBox.setWidth(ret);
 				}

@@ -42,7 +42,6 @@ import org.unitime.timetable.gwt.command.server.GwtRpcImplementation;
 import org.unitime.timetable.gwt.command.server.GwtRpcImplements;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.server.CurriculaServlet;
 import org.unitime.timetable.gwt.server.DayCode;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.CurriculaException;
@@ -68,6 +67,7 @@ import org.unitime.timetable.security.Qualifiable;
 import org.unitime.timetable.security.SessionContext;
 import org.unitime.timetable.security.qualifiers.SimpleQualifier;
 import org.unitime.timetable.security.rights.Right;
+import org.unitime.timetable.server.curricula.CurriculumBackend;
 import org.unitime.timetable.util.NameFormat;
 
 public class CourseSelectionBoxBackend {
@@ -256,17 +256,11 @@ public class CourseSelectionBoxBackend {
 	}
 	
 	@GwtRpcImplements(ListAcademicClassifications.class)
-	public static class ListAcademicClassificationsBackend implements GwtRpcImplementation<ListAcademicClassifications, GwtRpcResponseList<AcademicClassificationInterface>> {
+	public static class ListAcademicClassificationsBackend extends CurriculumBackend implements GwtRpcImplementation<ListAcademicClassifications, GwtRpcResponseList<AcademicClassificationInterface>> {
 		@Override
 		public GwtRpcResponseList<AcademicClassificationInterface> execute(final ListAcademicClassifications request, SessionContext context) {
 			checkPermissions(request.getSessionId(), context);
-			CurriculaServlet servlet = new CurriculaServlet() {
-				@Override
-				protected Long getAcademicSessionId() {
-					return request.getSessionId();
-				}
-			};
-			TreeSet<AcademicClassificationInterface> ret = servlet.loadAcademicClassifications();
+			TreeSet<AcademicClassificationInterface> ret = loadAcademicClassifications(request.getSessionId());
 			if (ret == null)
 				return null;
 			return new GwtRpcResponseList<AcademicClassificationInterface>(ret);
@@ -275,18 +269,12 @@ public class CourseSelectionBoxBackend {
 
 	
 	@GwtRpcImplements(ListCurricula.class)
-	public static class ListCurriculaBackend implements GwtRpcImplementation<ListCurricula, GwtRpcResponseList<CurriculumInterface>> {
+	public static class ListCurriculaBackend extends CurriculumBackend implements GwtRpcImplementation<ListCurricula, GwtRpcResponseList<CurriculumInterface>> {
 
 		@Override
 		public GwtRpcResponseList<CurriculumInterface> execute(final ListCurricula request, SessionContext context) {
 			checkPermissions(request.getSessionId(), context);
-			CurriculaServlet servlet = new CurriculaServlet() {
-				@Override
-				protected Long getAcademicSessionId() {
-					return request.getSessionId();
-				}
-			};
-			TreeSet<CurriculumInterface> ret = servlet.findCurriculaForACourse(request.getCourse());
+			TreeSet<CurriculumInterface> ret = findCurriculaForACourse(request.getCourse(), request.getSessionId());
 			if (ret == null)
 				return null;
 			return new GwtRpcResponseList<CurriculumInterface>(ret);
