@@ -538,6 +538,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				results = server.execute(server.createAction(ListCourseOfferings.class)
 						.withFilter(filter).forQuery(query).withLimit(limit)
 						.withMatcher(matcher).forStudent(cx.getStudentId()), currentUser(cx));
+			} catch (AccessDeniedException e) {
+				throw e;
 			} catch (PageAccessException e) {
 				throw e;
 			} catch (SectioningException e) {
@@ -794,6 +796,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 		} else {
 			try {
 				return server.execute(server.createAction(ListClasses.class).forCourseAndStudent(course, cx.getStudentId()), currentUser(cx));
+			} catch (AccessDeniedException e) {
+				throw e;
 			} catch (PageAccessException e) {
 				throw e;
 			} catch (SectioningException e) {
@@ -984,6 +988,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 						if (credit != null) a.setCredit(FixedCreditUnitConfig.formatCredit(credit));
 					}
 			return ret;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -1045,6 +1051,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			} else {
 				return server.execute(server.createAction(CheckCourses.class).forRequest(request).withMatcher(getCourseMatcher(request, server)).withCustomValidation(!request.isSectioning()), currentUser(request));
 			}
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -1153,6 +1161,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 							if (credit != null) a.setCredit(FixedCreditUnitConfig.formatCredit(credit));
 						}
 			return ret;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -1343,6 +1353,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				hibSession.persist(student);
 				hibSession.flush();
 				return request;
+			} catch (AccessDeniedException e) {
+				throw e;
 			} catch (PageAccessException e) {
 				throw e;
 			} catch (SectioningException e) {
@@ -1425,6 +1437,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 					coursesToApprove.add(course.getUniqueId());
 			}
 			return coursesToApprove;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -1684,6 +1698,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			} finally {
 				hibSession.close();
 			}
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2023,12 +2039,12 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 
 				return ret;
 			}
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
 			throw e;
-		} catch (AccessDeniedException e) {
-			throw new PageAccessException(e.getMessage());
 		} catch  (Exception e) {
 			sLog.error(e.getMessage(), e);
 			throw new SectioningException(MSG.exceptionUnknown(e.getMessage()), e);
@@ -2060,6 +2076,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			server.execute(server.createAction(ApproveEnrollmentsAction.class).withParams(offering.getUniqueId(), studentIds, courseIdsCanApprove, approval), currentUser());
 			
 			return approval;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2093,6 +2111,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			String approval = new Date().getTime() + ":" + user.getTrueExternalUserId() + ":" + user.getTrueName();
 			
 			return server.execute(server.createAction(RejectEnrollmentsAction.class).withParams(offering.getUniqueId(), studentIds, courseIdsCanApprove, approval), currentUser());
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2237,6 +2257,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 						.showUnmatchedClasses(CommonValues.Yes.eq(UserProperty.StudentDashboardShowUnmatchedClasses.get(sessionContext.getUser())))
 						.withFilter(filter), currentUser());
 			}
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2314,6 +2336,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 								getSessionContext().hasPermission(Right.StudentSchedulingChangeStudentStatus) || getSessionContext().hasPermission(Right.StudentSchedulingEmailStudent)),
 						currentUser());
 			}
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2398,6 +2422,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 								getSessionContext().hasPermission(Right.StudentSchedulingChangeStudentStatus) || getSessionContext().hasPermission(Right.StudentSchedulingEmailStudent)),
 						currentUser());
 			}
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2461,6 +2487,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				throw new PageAccessException(MSG.exceptionEnrollNotStudent(server.getAcademicSession().toString()));
 			
 			throw new PageAccessException(MSG.exceptionInsufficientPrivileges());
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -2698,6 +2726,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				}
 				
 				return request;
+			} catch (AccessDeniedException e) {
+				throw e;
 			} catch (PageAccessException e) {
 				throw e;
 			} catch (SectioningException e) {
@@ -2989,6 +3019,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			email.setOptional(optional);
 			email.setMessage(message);
 			return server.execute(email, currentUser());
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -3027,6 +3059,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 	        	sLog.warn("Failed to evict cache: " + e.getMessage());
 	        }
 			return ret;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -3057,6 +3091,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				}
 			}
 			return server.execute(server.createAction(ChangeStudentGroup.class).forStudents(studentIds).withGroup(groupId, remove), currentUser());
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -3155,6 +3191,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				}
 			
 			return server.execute(server.createAction(MassCancelAction.class).forStudents(studentIds).withStatus(statusRef).withEmail(subject, message, cc), currentUser());
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -3655,6 +3693,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 					ret.setCanEnroll(false);
 			}
 			return ret;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -3743,6 +3783,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 				server.execute(server.createAction(ReloadStudent.class).forStudents(studentId), currentUser());
 			
 			return cd.getEffectiveCritical().ordinal();
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {
@@ -4434,6 +4476,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			Collection<ClassAssignmentInterface.CourseAssignment> results = null;
 			try {
 				results = server.execute(server.createAction(ListCourseOfferings.class).forRequest(query).forStudent(cx.getStudentId()), currentUser(cx));
+			} catch (AccessDeniedException e) {
+				throw e;
 			} catch (PageAccessException e) {
 				throw e;
 			} catch (SectioningException e) {
@@ -4615,6 +4659,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 	        	sLog.warn("Failed to evict cache: " + e.getMessage());
 	        }
 			return ret;
+		} catch (AccessDeniedException e) {
+			throw e;
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (SectioningException e) {

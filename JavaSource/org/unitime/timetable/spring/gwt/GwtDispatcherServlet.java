@@ -44,6 +44,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gwt.user.client.rpc.IncompatibleRemoteServiceException;
+import com.google.gwt.user.client.rpc.RpcTokenException;
 import com.google.gwt.user.client.rpc.SerializationException;
 import com.google.gwt.user.server.rpc.jakarta.RPC;
 import com.google.gwt.user.server.rpc.jakarta.XsrfProtectedServiceServlet;
@@ -99,7 +100,11 @@ public class GwtDispatcherServlet extends XsrfProtectedServiceServlet {
         try {
             Object handler = getBean(getThreadLocalRequest());
             RPCRequest rpcRequest = RPC.decodeRequest(payload, handler.getClass(), this);
-            onAfterRequestDeserialized(rpcRequest);
+            try {
+            	onAfterRequestDeserialized(rpcRequest);
+            } catch (RpcTokenException ex) {
+            	return RPC.encodeResponseForFailure(rpcRequest.getMethod(), new PageAccessException(ex.getMessage()), rpcRequest.getSerializationPolicy());
+            }
             try {
             	if (ApplicationProperty.QueryLogJSON.isTrue())
             		sLastQuery.set(new GwtCallInfo(rpcRequest.getMethod().getDeclaringClass().getSimpleName() + "#" + rpcRequest.getMethod().getName(), iGson.toJson(rpcRequest.getParameters())));
