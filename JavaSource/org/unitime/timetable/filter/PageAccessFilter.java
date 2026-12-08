@@ -35,6 +35,7 @@ import jakarta.servlet.http.HttpSession;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.unitime.localization.impl.Localization;
@@ -133,9 +134,12 @@ public class PageAccessFilter implements Filter {
 						message += "  (User: " + u.getUsername() + (u.getCurrentAuthority() != null ? " ("+u.getCurrentAuthority()+")" : "");
 					}
 				}
-				if (exception!=null)
-					sLog.warn(message);
-				else
+				if (exception!=null) {
+					if (exception instanceof AccessDeniedException)
+						sLog.debug(message);
+					else
+						sLog.warn(message);
+				} else
 					sLog.info(message);
 			}		
 
