@@ -990,8 +990,6 @@ public class Class_ extends BaseClass_ {
 			hibSession.remove(relatedObject);
 			hibSession.merge(distributionPref);
 			deleted = true;
-			hibSession.flush();
-			hibSession.refresh(distributionPref);
 			if (distributionPref.getDistributionObjects().isEmpty()) {
 				PreferenceGroup owner = distributionPref.getOwner();
 				owner.getPreferences().remove(distributionPref);
@@ -1008,9 +1006,6 @@ public class Class_ extends BaseClass_ {
 					}
 				}
 				hibSession.merge(distributionPref);
-
-				if (updateClass)
-					hibSession.merge(distributionPref);
 			}
 			getDistributionObjects().remove(relatedObject);
     	}

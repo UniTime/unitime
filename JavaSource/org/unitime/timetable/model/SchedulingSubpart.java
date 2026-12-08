@@ -733,7 +733,6 @@ public class SchedulingSubpart extends BaseSchedulingSubpart {
     	boolean deleted = false;
     	if (getDistributionObjects() != null && !getDistributionObjects().isEmpty()) {
 	    	Set<DistributionObject> distObjects = new HashSet(getDistributionObjects());
-	    	distObjects.size();
 	    	for (Iterator i=distObjects.iterator();i.hasNext();) {
 	    		DistributionObject relatedObject = (DistributionObject)i.next();
 	    		DistributionPref distributionPref = relatedObject.getDistributionPref();
@@ -745,8 +744,6 @@ public class SchedulingSubpart extends BaseSchedulingSubpart {
 				hibSession.remove(relatedObject);
 				hibSession.merge(distributionPref);
 				deleted = true;
-				hibSession.flush();
-				hibSession.refresh(distributionPref);
 				if (distributionPref.getDistributionObjects() == null || distributionPref.getDistributionObjects().isEmpty()) {
 					PreferenceGroup owner = distributionPref.getOwner();
 					owner.getPreferences().remove(distributionPref);
