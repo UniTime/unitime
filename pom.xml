@@ -337,6 +337,11 @@
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-access</artifactId>
+			<version>${spring-security.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-ldap</artifactId>
 			<version>${spring-security.version}</version>
 		</dependency>
@@ -765,9 +770,9 @@
 		<struts2.version>7.5.1</struts2.version>
 		<protobuf.version>4.37.0</protobuf.version>
 		<gwt.version>2.13.1</gwt.version>
-		<spring.version>6.2.19</spring.version>
-		<spring-security.version>6.5.11</spring-security.version>
-		<spring-integration.version>6.5.10</spring-integration.version>
+		<spring.version>7.0.11</spring.version>
+		<spring-security.version>7.0.9</spring-security.version>
+		<spring-integration.version>7.0.8</spring-integration.version>
 		<servlet.version>6.0.0</servlet.version>
 		<jsp.version>3.1.1</jsp.version>
 		<mail.version>2.1.5</mail.version>

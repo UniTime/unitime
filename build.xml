@@ -141,7 +141,7 @@
 					jakarta.transaction-api-2.0.1.jar jakarta.xml.bind-api-4.0.0.jar javassist-3.33.0-GA.jar jakarta.servlet-api-6.0.0.jar jakarta.servlet.jsp-api-3.1.1.jar
 					jaxb-core-4.0.2.jar jaxb-runtime-4.0.2.jar jboss-logging-3.6.3.Final.jar jbossjta-4.16.6.Final.jar jgroups-5.4.13.Final.jar joda-time-2.15.2.jar log4j-api-2.26.1.jar
 					log4j-core-2.26.1.jar log4j-jcl-2.26.1.jar log4j-slf4j-impl-2.26.1.jar mchange-commons-java-0.4.0.jar org.restlet-2.6.1.jar protobuf-java-4.37.0.jar
-					slf4j-api-1.7.36.jar spring-beans-6.2.19.jar spring-context-6.2.19.jar spring-core-6.2.19.jar spring-security-core-6.5.11.jar spring-web-6.2.19.jar
+					slf4j-api-1.7.36.jar spring-beans-7.0.11.jar spring-context-7.0.11.jar spring-core-7.0.11.jar spring-security-core-7.0.9.jar spring-web-7.0.11.jar
 					vinnie-2.0.2.jar mysql-connector-java.jar ojdbc8.jar ojdbc8-23.2.0.0.jar mysql-connector-j-8.0.33.jar hibernate-community-dialects-6.6.59.Final.jar"/>
 				<attribute name="Timetabling-Version" value="4.9_bld${build.number}"/>
 			</manifest>
@@ -311,13 +311,13 @@
 				<include name="protobuf-java-4.37.0.jar"/>
 				<include name="slf4j-api-1.7.36.jar"/>
 				<include name="log4j-slf4j-impl-2.26.1.jar"/>
-				<include name="spring-security-core-6.5.11.jar"/>
+				<include name="spring-security-core-7.0.9.jar"/>
 				<include name="jbossjta-4.16.6.Final.jar"/>
 				<include name="org.restlet-2.6.1.jar"/>
 				<include name="gson-2.15.0.jar"/>
 				<include name="joda-time-2.15.2.jar"/>
-				<include name="spring-core-6.2.19.jar"/>
-				<include name="spring-web-6.2.19.jar"/>
+				<include name="spring-core-7.0.11.jar"/>
+				<include name="spring-web-7.0.11.jar"/>
 				<include name="freemarker-2.3.35.jar"/>
 				<include name="biweekly-0.6.8.jar"/>
 				<include name="vinnie-2.0.2.jar"/>
@@ -337,8 +337,8 @@
 				<include name="jaxb-core-4.0.2.jar"/>
 				<include name="jaxb-runtime-4.0.2.jar"/>
 				<include name="mchange-commons-java-0.4.0.jar"/>
-				<include name="spring-context-6.2.19.jar"/>
-				<include name="spring-beans-6.2.19.jar"/>
+				<include name="spring-context-7.0.11.jar"/>
+				<include name="spring-beans-7.0.11.jar"/>
 				<include name="jakarta.activation-api-2.1.4.jar"/>
 				<include name="jakarta.persistence-api-3.1.0.jar"/>
 				<include name="jakarta.transaction-api-2.0.1.jar"/>
@@ -380,13 +380,13 @@
 				<include name="protobuf-java-4.37.0.jar"/>
 				<include name="slf4j-api-1.7.36.jar"/>
 				<include name="log4j-slf4j-impl-2.26.1.jar"/>
-				<include name="spring-security-core-6.5.11.jar"/>
+				<include name="spring-security-core-7.0.9.jar"/>
 				<include name="jbossjta-4.16.6.Final.jar"/>
 				<include name="org.restlet-2.6.1.jar"/>
 				<include name="gson-2.15.0.jar"/>
 				<include name="joda-time-2.15.2.jar"/>
-				<include name="spring-core-6.2.19.jar"/>
-				<include name="spring-web-6.2.19.jar"/>
+				<include name="spring-core-7.0.11.jar"/>
+				<include name="spring-web-7.0.11.jar"/>
 				<include name="freemarker-2.3.35.jar"/>
 				<include name="biweekly-0.6.8.jar"/>
 				<include name="vinnie-2.0.2.jar"/>
@@ -406,8 +406,8 @@
 				<include name="jaxb-core-4.0.2.jar"/>
 				<include name="jaxb-runtime-4.0.2.jar"/>
 				<include name="mchange-commons-java-0.4.0.jar"/>
-				<include name="spring-context-6.2.19.jar"/>
-				<include name="spring-beans-6.2.19.jar"/>
+				<include name="spring-context-7.0.11.jar"/>
+				<include name="spring-beans-7.0.11.jar"/>
 				<include name="jakarta.activation-api-2.1.4.jar"/>
 				<include name="jakarta.persistence-api-3.1.0.jar"/>
 				<include name="jakarta.transaction-api-2.0.1.jar"/>

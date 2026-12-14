@@ -25,7 +25,7 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans
 		http://www.springframework.org/schema/beans/spring-beans.xsd
 		http://www.springframework.org/schema/security
-		http://www.springframework.org/schema/security/spring-security-6.5.xsd">
+		http://www.springframework.org/schema/security/spring-security.xsd">
 	
 	<http use-expressions="true">
 		<intercept-url pattern="/temp/*" access="isAuthenticated()"/>
@@ -72,7 +72,7 @@
 	
 	<!-- Database Authentication -->
 	<beans:bean id="databaseAuthenticationProvider" class="org.springframework.security.authentication.dao.DaoAuthenticationProvider">
-		<beans:property name="userDetailsService" ref="unitimeUserDetailsService"/>
+		<beans:constructor-arg name="userDetailsService" ref="unitimeUserDetailsService"/>
 	</beans:bean>
 
 	<!-- JAAS (Legacy) Authentication -->

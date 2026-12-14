@@ -113,7 +113,7 @@
       		auto-startup="${unitime.email.inbound.enabled}"
       		mail-filter-expression="subject matches '(?i).*\[EVENT-[0-9a-f]+\].*'"
       		/>
-      	<channel id="event-inbound-emails" datatype="javax.mail.internet.MimeMessage"/>
+      	<channel id="event-inbound-emails" datatype="jakarta.mail.internet.MimeMessage"/>
       	
       	<service-activator ref="eventInboundEmailService" method="process" input-channel="event-inbound-emails"/>
 </beans:beans>
