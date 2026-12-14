@@ -330,7 +330,21 @@ public class ApplicationConfigPage extends Composite {
 					iPanel.addRow(COURSE.propAppConfigType(), new Label(iSetting.getType()));
 				if (iSetting.hasDefaultValue())
 					iPanel.addRow(COURSE.propAppConfigDefault(), new Label(iSetting.getDefaultValue()));
-				if (iSetting.hasPossibleValues()) {
+				if ("true".equalsIgnoreCase(Window.Location.getParameter("ignoreType"))) {
+					final TextArea value = new TextArea();
+					if (iSetting.hasValue())
+						value.setText(iSetting.getValue());
+					value.addValueChangeHandler(new ValueChangeHandler<String>() {
+						@Override
+						public void onValueChange(ValueChangeEvent<String> event) {
+							iSetting.setValue(event.getValue());
+						}
+					});
+					value.setStyleName("unitime-TextArea");
+					value.setVisibleLines(10);
+					value.setWidth("100%");
+					iPanel.addRow(COURSE.propAppConfigValue(), value);
+				} else if (iSetting.hasPossibleValues()) {
 					final ListBox value = new ListBox();
 					if (!iSetting.hasDefaultValue())
 						value.addItem(COURSE.itemSelect(), "");
