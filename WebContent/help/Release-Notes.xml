@@ -65,18 +65,6 @@
 				<line>For example, credit:&lt;min to get a list of students with assigned credit hours below their minimum.</line>
 			</description>
 		</item>
-		<item>
-			<name>Student Scheduling Solver: Min Credit</name>
-			<description>
-				<line>Better combine min credit assignments with student and request priorities.</line>
-			</description>
-		</item>
-		<item>
-			<name>Customization: Banner Student API</name>
-			<description>
-				<line>Added an ability to access Banner's Student API via Ethos Integration API.</line>
-			</description>
-		</item>
 	</category>
 	<category>
 		<title>Event Management</title>
@@ -107,6 +95,20 @@
 			<name>Dependencies: Update</name>
 			<description>
 				<line>Apache Struts updated to 7.5.1 (was 7.1.1)</line>
+				<line>Hibernate updated to 6.6.59 (was 6.6.46)</line>
+				<line>Protocol Buffers to 4.37.0 (was 4.34.1)</line>
+				<line>GWT to 2.13.1 (was 2.13.0)</line>
+				<line>Log4j to 2.26.1 (was 2.25.4)</line>
+				<line>Javassist to 3.33.0-GA (was 3.30.2-GA)</line>
+				<line>JGroups to 5.4.14 (was 5.4.11)</line>
+				<line>Joda Time to 2.15.2 (was 2.14.1)</line>
+				<line>Gson to 2.15.0 (was 2.13.2)</line>
+				<line>Jackson to 2.23.0 (was 2.22.3)</line>
+				<line>ASM to 9.11.1 (was 9.9.1)</line>
+				<line>Commons Lang3 to 3.22.0 (was 3.20.0)</line>
+				<line>Spring Framework updated to 7.0.11 (was 6.2.19)</line>
+				<line>Spring Integration updated to 7.0.8 (was 6.5.10)</line>
+				<line>Spring Security updated to 7.0.9 (was 6.5.11)</line>
 				<line>Restlet updated to 2.6.1 (was 2.4.4).</line>
 			</description>
 		</item>
@@ -239,17 +241,6 @@
 			<description>
 				<line>The new GWT-based Add/Edit Examination page did not set the default examination preferences. Edit Examination page did not show the Clear Exam Prefs button.</line>
 				<line>Added Examinations: Reset Examination Preferences and Examinations: Reset Examination Instructors scripts in Documentation/Scripts.</line>
-			</description>
-		</item>
-	</category>
-	<category>
-		<title>Student Scheduling</title>
-		<item>
-			<name>Student Scheduling Dashboards: Filter</name>
-			<description>
-				<line>Added an ability to filter by a student's minimum or maximum credit.</line>
-				<line>Use min for a student's minimum credit and max for a student's maximum credit.</line>
-				<line>For example, credit:&lt;min to get a list of students with assigned credit hours below their minimum.</line>
 			</description>
 		</item>
 	</category>
