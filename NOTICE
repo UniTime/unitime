@@ -42,7 +42,7 @@ jackson-databind (jackson-databind-2.16.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/FasterXML/jackson
 
-Caffeine cache (caffeine-3.2.2.jar)
+Caffeine cache (caffeine-3.3.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/ben-manes/caffeine
 
@@ -190,9 +190,9 @@ biweekly (biweekly-0.6.8.jar)
 	under BSD or BSD-style License
 	http://github.com/mangstadt/biweekly
 
-OGNL - Object Graph Navigation Library (ognl-3.3.5.jar)
+OGNL - Object Graph Navigation Library (ognl-3.4.17.jar)
 	under Apache Software License (ASL), Version 2.0
-	https://github.com/jkuhnert/ognl/
+	https://github.com/orphan-oss/ognl/orphan/ognl/
 
 ANTLR 4 Runtime (antlr4-runtime-4.13.0.jar)
 	under BSD-3-Clause
@@ -206,11 +206,11 @@ Apache Commons Digester (commons-digester3-3.2.jar)
 	under Apache Software License (ASL), Version 2.0
 	http://commons.apache.org/digester/
 
-Apache Commons FileUpload Core (commons-fileupload2-core-2.0.0-M4.jar)
+Apache Commons FileUpload Core (commons-fileupload2-core-2.0.0-M5.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://commons.apache.org/proper/commons-fileupload/commons-fileupload2-core/
 
-Apache Commons FileUpload Jakarta Servlet 6 (commons-fileupload2-jakarta-servlet6-2.0.0-M4.jar)
+Apache Commons FileUpload Jakarta Servlet 6 (commons-fileupload2-jakarta-servlet6-2.0.0-M5.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://commons.apache.org/proper/commons-fileupload/commons-fileupload2-jakarta-servlet6/
 
@@ -250,15 +250,15 @@ Apache POI - Common (poi-5.5.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://poi.apache.org/
 
-Struts 2 Convention Plugin (struts2-convention-plugin-7.1.1.jar)
+Struts 2 Convention Plugin (struts2-convention-plugin-7.5.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://struts.apache.org/struts2-bom/struts2-parent/struts2-plugins/struts2-convention-plugin/
 
-Struts 2 Core (struts2-core-7.1.1.jar)
+Struts 2 Core (struts2-core-7.5.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://struts.apache.org/struts2-bom/struts2-parent/struts2-core/
 
-Struts 2 Tiles Plugin (struts2-tiles-plugin-7.1.1.jar)
+Struts 2 Tiles Plugin (struts2-tiles-plugin-7.5.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://struts.apache.org/struts2-bom/struts2-parent/struts2-plugins/struts2-tiles-plugin/
 
@@ -406,9 +406,9 @@ JGroups (jgroups-5.4.11.Final.jar)
 	under Apache Software License (ASL), Version 2.0
 	http://www.jgroups.org
 
-JSpecify annotations (jspecify-1.0.0.jar)
+JSpecify annotations (jspecify-1.0.1.jar)
 	under The Apache License, Version 2.0
-	http://jspecify.org/
+	https://jspecify.dev/
 
 OpenJDK Nashorn (nashorn-core-15.7.jar)
 	under GNU General Public License v2.0 w/Classpath exception
@@ -565,6 +565,10 @@ spring-security-web (spring-security-web-6.5.11.jar)
 CPSolver (cpsolver-1.4.94.jar)
 	under GNU Lesser General Public License (LGPL), Version 3
 	http://www.cpsolver.org
+
+webjars-locator-lite (webjars-locator-lite-1.1.5.jar)
+	under MIT
+	https://webjars.org
 
 wildfly-common (wildfly-common-1.7.0.Final.jar)
 	under Apache Software License (ASL), Version 2.0
