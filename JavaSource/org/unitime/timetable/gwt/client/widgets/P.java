@@ -114,6 +114,9 @@ public class P extends AbsolutePanel implements HasAllMouseHandlers, HasHTML, Ha
 	public void setText(String text) {
 		getElement().setInnerText(text == null ? "" : text);
 	}
+	
+	public P withText(String text) { setText(text); return this; }
+	public P withHTML(String html) { setHTML(html); return this; }
 
 	@Override
 	public String getText() {

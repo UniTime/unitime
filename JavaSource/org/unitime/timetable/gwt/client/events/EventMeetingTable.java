@@ -1069,9 +1069,13 @@ public class EventMeetingTable extends UniTimeTable<EventMeetingTable.EventMeeti
 		if (event != null && event.getType() != null) {
 			if (event.hasCourseNames()) {
 				List<P> name = new ArrayList<P>();
-				List<String> section = new ArrayList<String>();
-				List<String> title = new ArrayList<String>();
-				if (event.getType() == EventType.Course) { name.add(new CourseName(null, event.getName())); section.add("&nbsp;"); }
+				List<P> section = new ArrayList<P>();
+				List<P> title = new ArrayList<P>();
+				if (event.getType() == EventType.Course) {
+					name.add(new CourseName(null, event.getName()));
+					section.add(new P().withText("\u00a0"));
+					title.add(new P().withText("\u00a0"));
+				}
 				int idx = 0;
 				for (String cn: event.getCourseNames()) {
 					Long courseId = event.getCourseId(idx++);
@@ -1086,15 +1090,15 @@ public class EventMeetingTable extends UniTimeTable<EventMeetingTable.EventMeeti
 				if (event.hasExternalIds())
 					for (String ex: event.getExternalIds()) {
 						if (section.isEmpty()) {
-							section.add(ex);
+							section.add(new P().withText(ex == null || ex.isEmpty() ? "\u00a0" : ex));
 						} else if (event.getInstruction() != null || event.getType() == EventType.Course) {
-							section.add("<span class='no-control'>" + ex + "</span>");
+							section.add(new P("no-control").withText(ex == null || ex.isEmpty() ? "\u00a0" : ex));
 						} else {
-							section.add(ex);
+							section.add(new P().withText(ex == null || ex.isEmpty() ? "\u00a0" : ex));
 						}
 					}
 				else if (event.hasSectionNumber()) {
-					section.clear(); section.add(event.getSectionNumber());
+					section.clear(); section.add(new P().withText(event.getSectionNumber()));
 				}
 				if (event.hasCourseTitles()) {
 					String last = null;
@@ -1104,18 +1108,18 @@ public class EventMeetingTable extends UniTimeTable<EventMeetingTable.EventMeeti
 						else
 							last = ct;
 						if (title.isEmpty()) {
-							title.add(ct);
+							title.add(new P().withText(ct == null || ct.isEmpty() ? "\u00a0" : ct));
 						} else if (event.getInstruction() != null || event.getType() == EventType.Course) {
-							title.add("<span class='no-control'>" + ct + "</span>");
+							title.add(new P("no-control").withText(ct == null || ct.isEmpty() ? "\u00a0" : ct));
 						} else {
-							title.add(ct);
+							title.add(new P().withText(ct == null || ct.isEmpty() ? "\u00a0" : ct));
 						}
 					}
 				}
 				row.add(new MultiLinePCell(name));
-				row.add(new MultiLineNumberCell(section));
+				row.add(new MultiLinePCell(section));
 				row.add(new Label(event.getInstruction() == null ? event.getType().getAbbreviation(CONSTANTS) : event.getInstruction(), false));
-				row.add(new MultiLineStringCell(title));
+				row.add(new MultiLinePCell(title));
 				if (event.hasEventNote() && getMode().hasFlag(ModeFlag.ShowEventDetails)) {
 					MultiLineStringCell note = new MultiLineStringCell(event.getEventNote("\n").split("\\n"));
 					note.setTitle(event.getEventNote("\n"));
@@ -2324,16 +2328,6 @@ public class EventMeetingTable extends UniTimeTable<EventMeetingTable.EventMeeti
 				for (int i = line + 1; i < iValue.size(); i++)
 					add(iValue.get(i));
 			}
-		}
-	}
-	
-	private static class MultiLineNumberCell extends MultiLineStringCell implements HasCellAlignment {
-		public MultiLineNumberCell(List<String> value) {
-			super(value);
-		}
-		@Override
-		public HorizontalAlignmentConstant getCellAlignment() {
-			return HasHorizontalAlignment.ALIGN_RIGHT;
 		}
 	}
 	
