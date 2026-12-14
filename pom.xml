@@ -760,11 +760,11 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<cpsolver.version>1.4.99</cpsolver.version>
-		<hibernate.version>6.6.46.Final</hibernate.version>
+		<hibernate.version>6.6.59.Final</hibernate.version>
 		<itext.version>2.1.7</itext.version>
 		<struts2.version>7.5.1</struts2.version>
-		<protobuf.version>4.34.1</protobuf.version>
-		<gwt.version>2.13.0</gwt.version>
+		<protobuf.version>4.37.0</protobuf.version>
+		<gwt.version>2.13.1</gwt.version>
 		<spring.version>6.2.19</spring.version>
 		<spring-security.version>6.5.11</spring-security.version>
 		<spring-integration.version>6.5.10</spring-integration.version>
@@ -774,24 +774,24 @@
 		<angus-mail.version>2.0.5</angus-mail.version>
 		<io.version>2.21.0</io.version>
 		<restlet.version>2.6.1</restlet.version>
-		<log4j.version>2.25.4</log4j.version>
-		<javassist.version>3.30.2-GA</javassist.version>
+		<log4j.version>2.26.1</log4j.version>
+		<javassist.version>3.33.0-GA</javassist.version>
 		<mysql.version>8.0.33</mysql.version>
 		<jstl.version>3.0.1</jstl.version>
 		<freemarker.version>2.3.35</freemarker.version>
 		<oracle.version>23.2.0.0</oracle.version>
 		<jython.version>2.7.4</jython.version>
-		<jgroups.version>5.4.11.Final</jgroups.version>
+		<jgroups.version>5.4.13.Final</jgroups.version>
 		<jbossjts.version>4.16.6.Final</jbossjts.version>
-		<joda.version>2.14.1</joda.version>
-		<gson.version>2.13.2</gson.version>
+		<joda.version>2.15.2</joda.version>
+		<gson.version>2.15.0</gson.version>
 		<biweekly.version>0.6.8</biweekly.version>
 		<poi.version>5.5.1</poi.version>
 		<dom4j.version>2.1.5</dom4j.version>
-		<jackson.version>2.22.3</jackson.version>
+		<jackson.version>2.23.0</jackson.version>
 		<text.version>1.15.0</text.version>
-		<lang3.version>3.20.0</lang3.version>
-		<asm.version>9.9.1</asm.version>
+		<lang3.version>3.22.0</lang3.version>
+		<asm.version>9.11.1</asm.version>
 		<infinispan-hibernate.version>15.2.6.Final</infinispan-hibernate.version>
 		<nashorn.version>15.7</nashorn.version>
 		<jboss-logging.version>3.6.3.Final</jboss-logging.version>

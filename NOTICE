@@ -34,7 +34,7 @@ Jackson-annotations (jackson-annotations-2.16.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/FasterXML/jackson
 
-Jackson-core (jackson-core-2.22.3.jar)
+Jackson-core (jackson-core-2.23.0.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/FasterXML/jackson-core
 
@@ -54,15 +54,15 @@ JCIP Annotations under Apache License (jcip-annotations-1.0-1.jar)
 	under Apache Software License (ASL), Version 2.0
 	http://stephenc.github.com/jcip-annotations
 
-Gson (gson-2.13.2.jar)
+Gson (gson-2.15.0.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/google/gson
 
-error-prone annotations (error_prone_annotations-2.41.0.jar)
+error-prone annotations (error_prone_annotations-2.50.0.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://errorprone.info/error_prone_annotations
 
-Protocol Buffers [Core] (protobuf-java-4.34.1.jar)
+Protocol Buffers [Core] (protobuf-java-4.37.0.jar)
 	under BSD-3-Clause
 	https://developers.google.com/protocol-buffers/protobuf-java/
 
@@ -170,11 +170,11 @@ Jakarta XML Binding API (jakarta.xml.bind-api-4.0.0.jar)
 	under Eclipse Distribution License - v 1.0
 	https://github.com/eclipse-ee4j/jaxb-api/jakarta.xml.bind-api
 
-Joda-Time (joda-time-2.14.1.jar)
+Joda-Time (joda-time-2.15.2.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://www.joda.org/joda-time/
 
-Byte Buddy (without dependencies) (byte-buddy-1.17.5.jar)
+Byte Buddy (without dependencies) (byte-buddy-1.17.8.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://bytebuddy.net/byte-buddy
 
@@ -194,7 +194,7 @@ OGNL - Object Graph Navigation Library (ognl-3.4.17.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/orphan-oss/ognl/orphan/ognl/
 
-ANTLR 4 Runtime (antlr4-runtime-4.13.0.jar)
+ANTLR 4 Runtime (antlr4-runtime-4.13.2.jar)
 	under BSD-3-Clause
 	https://www.antlr.org/antlr4-runtime/
 
@@ -214,7 +214,7 @@ Apache Commons FileUpload Jakarta Servlet 6 (commons-fileupload2-jakarta-servlet
 	under Apache Software License (ASL), Version 2.0
 	https://commons.apache.org/proper/commons-fileupload/commons-fileupload2-jakarta-servlet6/
 
-Apache Commons Lang (commons-lang3-3.20.0.jar)
+Apache Commons Lang (commons-lang3-3.22.0.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://commons.apache.org/proper/commons-lang/
 
@@ -226,23 +226,23 @@ Apache Commons Text (commons-text-1.15.0.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://commons.apache.org/proper/commons-text
 
-Apache Log4j API (log4j-api-2.25.4.jar)
+Apache Log4j API (log4j-api-2.26.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://logging.apache.org/log4j/2.x/
 
-Apache Log4j Core (log4j-core-2.25.4.jar)
+Apache Log4j Core (log4j-core-2.26.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://logging.apache.org/log4j/2.x/
 
-Apache Log4j Jakarta Web (log4j-jakarta-web-2.25.4.jar)
+Apache Log4j Jakarta Web (log4j-jakarta-web-2.26.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://logging.apache.org/log4j/2.x/
 
-Apache Log4j Commons Logging Bridge (log4j-jcl-2.25.4.jar)
+Apache Log4j Commons Logging Bridge (log4j-jcl-2.26.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://logging.apache.org/log4j/2.x/
 
-SLF4J 1 Binding for Log4j API (log4j-slf4j-impl-2.25.4.jar)
+SLF4J 1 Binding for Log4j API (log4j-slf4j-impl-2.26.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://logging.apache.org/log4j/2.x/
 
@@ -314,7 +314,7 @@ Jakarta Standard Tag Library Implementation (jakarta.servlet.jsp.jstl-3.0.1.jar)
 	under EPL 2.0
 	https://projects.eclipse.org/projects/ee4j.jstl
 
-GWT RPC/RF jakarta.servlet implementation (gwt-servlet-jakarta-2.13.0.jar)
+GWT RPC/RF jakarta.servlet implementation (gwt-servlet-jakarta-2.13.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://www.gwtproject.org/gwt-servlet-jakarta/
 
@@ -322,15 +322,15 @@ Hibernate Commons Annotations (hibernate-commons-annotations-7.0.3.Final.jar)
 	under Apache Software License (ASL), Version 2.0
 	http://hibernate.org
 
-Hibernate ORM - hibernate-c3p0 (hibernate-c3p0-6.6.46.Final.jar)
+Hibernate ORM - hibernate-c3p0 (hibernate-c3p0-6.6.59.Final.jar)
 	under GNU Library General Public License v2.1 or later
 	https://hibernate.org/orm
 
-Hibernate ORM - hibernate-community-dialects (hibernate-community-dialects-6.6.46.Final.jar)
+Hibernate ORM - hibernate-community-dialects (hibernate-community-dialects-6.6.59.Final.jar)
 	under GNU Library General Public License v2.1 or later
 	https://hibernate.org/orm
 
-Hibernate ORM - hibernate-core (hibernate-core-6.6.46.Final.jar)
+Hibernate ORM - hibernate-core (hibernate-core-6.6.59.Final.jar)
 	under GNU Library General Public License v2.1 or later
 	https://hibernate.org/orm
 
@@ -378,7 +378,7 @@ ProtoStream - builtin types (protostream-types-5.0.13.Final.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://infinispan.org
 
-Javassist (javassist-3.30.2-GA.jar)
+Javassist (javassist-3.33.0-GA.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://www.javassist.org/
 
@@ -402,7 +402,7 @@ JBoss Threads (jboss-threads-3.6.1.Final.jar)
 	under Apache Software License (ASL), Version 2.0
 	http://www.jboss.org
 
-JGroups (jgroups-5.4.11.Final.jar)
+JGroups (jgroups-5.4.13.Final.jar)
 	under Apache Software License (ASL), Version 2.0
 	http://www.jgroups.org
 
@@ -414,23 +414,23 @@ OpenJDK Nashorn (nashorn-core-15.7.jar)
 	under GNU General Public License v2.0 w/Classpath exception
 	https://github.com/openjdk/nashorn
 
-asm (asm-9.9.1.jar)
+asm (asm-9.11.1.jar)
 	under BSD-3-Clause
 	http://asm.ow2.io/
 
-asm-analysis (asm-analysis-9.9.1.jar)
+asm-analysis (asm-analysis-9.11.1.jar)
 	under BSD-3-Clause
 	http://asm.ow2.io/
 
-asm-commons (asm-commons-9.9.1.jar)
+asm-commons (asm-commons-9.11.1.jar)
 	under BSD-3-Clause
 	http://asm.ow2.io/
 
-asm-tree (asm-tree-9.9.1.jar)
+asm-tree (asm-tree-9.11.1.jar)
 	under BSD-3-Clause
 	http://asm.ow2.io/
 
-asm-util (asm-util-9.9.1.jar)
+asm-util (asm-util-9.11.1.jar)
 	under BSD-3-Clause
 	http://asm.ow2.io/
 
