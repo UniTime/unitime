@@ -19,6 +19,8 @@
 */
 package org.unitime.timetable.spring.security;
 
+import java.util.function.Supplier;
+
 import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.expression.SecurityExpressionRoot;
@@ -32,21 +34,26 @@ import org.springframework.security.core.Authentication;
 public class UniTimeSecurityExpressionHandler extends DefaultMethodSecurityExpressionHandler {
 	
     @Override
-    protected MethodSecurityExpressionOperations createSecurityExpressionRoot(Authentication authentication, MethodInvocation invocation) {
-    	MyMethodSecurityExpressionRoot root = new MyMethodSecurityExpressionRoot(authentication);
-        root.setThis(invocation.getThis());
+    protected MethodSecurityExpressionOperations createSecurityExpressionRoot(final Authentication authentication, MethodInvocation invocation) {
+    	MyMethodSecurityExpressionRoot root = new MyMethodSecurityExpressionRoot(
+    			new Supplier<Authentication>() {
+					@Override
+					public Authentication get() {
+						return authentication;
+					}
+				}, invocation.getThis());
         root.setPermissionEvaluator(getPermissionEvaluator());
-        
         return root;
     }
     
-    class MyMethodSecurityExpressionRoot extends SecurityExpressionRoot implements MethodSecurityExpressionOperations {
+    class MyMethodSecurityExpressionRoot extends SecurityExpressionRoot<Object> implements MethodSecurityExpressionOperations {
         private Object filterObject;
         private Object returnObject;
         private Object target;
 
-        MyMethodSecurityExpressionRoot(Authentication a) {
-            super(a);
+        MyMethodSecurityExpressionRoot(Supplier<Authentication> a, Object target) {
+            super(a, target);
+            this.target = target;
         }
 
         public void setFilterObject(Object filterObject) {
@@ -63,10 +70,6 @@ public class UniTimeSecurityExpressionHandler extends DefaultMethodSecurityExpre
 
         public Object getReturnObject() {
             return returnObject;
-        }
-
-        void setThis(Object target) {
-            this.target = target;
         }
 
         public Object getThis() {

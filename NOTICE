@@ -78,7 +78,7 @@ mchange-commons-java (mchange-commons-java-0.4.0.jar)
 	under Eclipse Public License, Version 1.0
 	https://github.com/swaldman/mchange-commons-java
 
-Nimbus Content Type (content-type-2.2.jar)
+Nimbus Content Type (content-type-2.3.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://bitbucket.org/connect2id/nimbus-content-type
 
@@ -86,11 +86,11 @@ Nimbus LangTag (lang-tag-1.7.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://bitbucket.org/connect2id/nimbus-language-tags
 
-Nimbus JOSE+JWT (nimbus-jose-jwt-9.37.4.jar)
+Nimbus JOSE+JWT (nimbus-jose-jwt-10.4.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://bitbucket.org/connect2id/nimbus-jose-jwt
 
-OAuth 2.0 SDK with OpenID Connect extensions (oauth2-oidc-sdk-9.43.6.jar)
+OAuth 2.0 SDK with OpenID Connect extensions (oauth2-oidc-sdk-11.26.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://bitbucket.org/connect2id/oauth-2.0-sdk-with-openid-connect-extensions
 
@@ -118,15 +118,19 @@ Apache Commons Logging (commons-logging-1.3.5.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://commons.apache.org/proper/commons-logging/
 
-micrometer-commons (micrometer-commons-1.15.12.jar)
+micrometer-commons (micrometer-commons-1.16.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/micrometer-metrics/micrometer
 
-micrometer-observation (micrometer-observation-1.15.12.jar)
+micrometer-core (micrometer-core-1.16.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/micrometer-metrics/micrometer
 
-Non-Blocking Reactive Foundation for the JVM (reactor-core-3.7.19.jar)
+micrometer-observation (micrometer-observation-1.16.9.jar)
+	under Apache Software License (ASL), Version 2.0
+	https://github.com/micrometer-metrics/micrometer
+
+Non-Blocking Reactive Foundation for the JVM (reactor-core-3.8.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/reactor/reactor-core
 
@@ -266,7 +270,7 @@ Apereo CAS Client for Java - Core (cas-client-core-4.0.4.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://www.apereo.org/cas/cas-client-core
 
-AspectJ Runtime (aspectjrt-1.9.25.1.jar)
+AspectJ Runtime (aspectjrt-1.9.27.jar)
 	under Eclipse Public License - v 2.0
 	https://www.eclipse.org/aspectj/
 
@@ -317,6 +321,10 @@ Jakarta Standard Tag Library Implementation (jakarta.servlet.jsp.jstl-3.0.1.jar)
 GWT RPC/RF jakarta.servlet implementation (gwt-servlet-jakarta-2.13.1.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://www.gwtproject.org/gwt-servlet-jakarta/
+
+HdrHistogram (HdrHistogram-2.2.2.jar)
+	under BSD-2-Clause
+	http://hdrhistogram.github.io/HdrHistogram/
 
 Hibernate Commons Annotations (hibernate-commons-annotations-7.0.3.Final.jar)
 	under Apache Software License (ASL), Version 2.0
@@ -410,6 +418,10 @@ JSpecify annotations (jspecify-1.0.1.jar)
 	under The Apache License, Version 2.0
 	https://jspecify.dev/
 
+LatencyUtils (LatencyUtils-2.0.3.jar)
+	under Public Domain, per Creative Commons CC0
+	http://latencyutils.github.io/LatencyUtils/
+
 OpenJDK Nashorn (nashorn-core-15.7.jar)
 	under GNU General Public License v2.0 w/Classpath exception
 	https://github.com/openjdk/nashorn
@@ -450,115 +462,111 @@ SLF4J API Module (slf4j-api-1.7.36.jar)
 	under MIT License
 	http://www.slf4j.org
 
-Spring AOP (spring-aop-6.2.19.jar)
+Spring AOP (spring-aop-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Beans (spring-beans-6.2.19.jar)
+Spring Beans (spring-beans-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Context (spring-context-6.2.19.jar)
+Spring Context (spring-context-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Context Support (spring-context-support-6.2.19.jar)
+Spring Context Support (spring-context-support-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Core (spring-core-6.2.19.jar)
+Spring Core (spring-core-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Expression Language (SpEL) (spring-expression-6.2.19.jar)
+Spring Expression Language (SpEL) (spring-expression-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Commons Logging Bridge (spring-jcl-6.2.19.jar)
+Spring JDBC (spring-jdbc-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring JDBC (spring-jdbc-6.2.19.jar)
+Spring Messaging (spring-messaging-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Messaging (spring-messaging-6.2.19.jar)
+Spring Transaction (spring-tx-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Transaction (spring-tx-6.2.19.jar)
+Spring Web (spring-web-7.0.11.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-framework
 
-Spring Web (spring-web-6.2.19.jar)
-	under Apache Software License (ASL), Version 2.0
-	https://github.com/spring-projects/spring-framework
-
-Spring Integration Core (spring-integration-core-6.5.10.jar)
+Spring Integration Core (spring-integration-core-7.0.8.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-integration
 
-Spring Integration File Support (spring-integration-file-6.5.10.jar)
+Spring Integration File Support (spring-integration-file-7.0.8.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-integration
 
-Spring Integration Mail Support (spring-integration-mail-6.5.10.jar)
+Spring Integration Mail Support (spring-integration-mail-7.0.8.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://github.com/spring-projects/spring-integration
 
-spring-ldap-core (spring-ldap-core-3.2.16.jar)
+spring-ldap-core (spring-ldap-core-4.0.7.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-ldap
 
-Spring Retry (spring-retry-2.0.13.jar)
-	under Apache Software License (ASL), Version 2.0
-	https://github.com/spring-projects/spring-retry
-
-spring-security-acl (spring-security-acl-6.5.11.jar)
+spring-security-access (spring-security-access-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-aspects (spring-security-aspects-6.5.11.jar)
+spring-security-acl (spring-security-acl-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-cas (spring-security-cas-6.5.11.jar)
+spring-security-aspects (spring-security-aspects-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-config (spring-security-config-6.5.11.jar)
+spring-security-cas (spring-security-cas-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-core (spring-security-core-6.5.11.jar)
+spring-security-config (spring-security-config-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-crypto (spring-security-crypto-6.5.11.jar)
+spring-security-core (spring-security-core-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-ldap (spring-security-ldap-6.5.11.jar)
+spring-security-crypto (spring-security-crypto-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-oauth2-client (spring-security-oauth2-client-6.5.11.jar)
+spring-security-ldap (spring-security-ldap-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-oauth2-core (spring-security-oauth2-core-6.5.11.jar)
+spring-security-oauth2-client (spring-security-oauth2-client-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-oauth2-jose (spring-security-oauth2-jose-6.5.11.jar)
+spring-security-oauth2-core (spring-security-oauth2-core-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-taglibs (spring-security-taglibs-6.5.11.jar)
+spring-security-oauth2-jose (spring-security-oauth2-jose-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
-spring-security-web (spring-security-web-6.5.11.jar)
+spring-security-taglibs (spring-security-taglibs-7.0.9.jar)
+	under Apache Software License (ASL), Version 2.0
+	https://spring.io/projects/spring-security
+
+spring-security-web (spring-security-web-7.0.9.jar)
 	under Apache Software License (ASL), Version 2.0
 	https://spring.io/projects/spring-security
 
