@@ -1683,7 +1683,7 @@ public enum ApplicationProperty {
 	@Since(3.5)
 	SolverClusterInitialHosts("unitime.solver.initial_hosts"),
 	
-	@Type(Boolean.class)
+	@Type(Integer.class)
 	@DefaultValue("900000")
 	@Description("Clustering: solver request timeout in milliseconds (0 means wait until all responses have been received)")
 	SolverClusterTimeout("unitime.solver.timeout"),
@@ -2647,7 +2647,6 @@ public enum ApplicationProperty {
 	@Since(4.6)
 	OnlineSchedulingStudentPreferencesDatesAllowed("unitime.enrollment.studentPrefs.datesAllowed"),
 	
-	@Type(Boolean.class)
 	@Description("Online Student Scheduling Preferences: custom note to be shown on the dialog (may contain HTML elements)")
 	@Since(4.6)
 	OnlineSchedulingStudentPreferencesNote("unitime.enrollment.studentPrefs.customNote"),
@@ -2710,7 +2709,7 @@ public enum ApplicationProperty {
 	@Description("API: allow API tokens to be used for user authentication")
 	ApiCanUseAPIToken("unitime.api.canUseToken"),
 	
-	@Type(Boolean.class)
+	@Values({"NORMAL", "IGNORE", "GET", "PUT", "REFRESH"})
 	@Description("API: hibernate cache mode for the % API connector")
 	@Parameter("connector name")
 	ApiCacheMode("unitime.api.%.cacheMode"),
