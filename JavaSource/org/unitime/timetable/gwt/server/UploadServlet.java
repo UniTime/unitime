@@ -107,9 +107,9 @@ public class UploadServlet extends HttpServlet {
 			String maxSizeProperty = ApplicationProperty.MaxUploadSize.value();
 			int maxSize = (maxSizeProperty == null ? DEFAULT_MAX_SIZE : Integer.parseInt(maxSizeProperty));
 			
-			DiskFileItemFactory diskFileItemFactory = DiskFileItemFactory.builder().setBufferSize(maxSize).setPath(ApplicationProperties.getTempFolder().toPath()).get();
+			DiskFileItemFactory diskFileItemFactory = DiskFileItemFactory.builder().setThreshold(maxSize).setPath(ApplicationProperties.getTempFolder().toPath()).get();
 			JakartaServletFileUpload upload = new JakartaServletFileUpload(diskFileItemFactory);
-			upload.setSizeMax(maxSize);
+			upload.setMaxFileSize(maxSize);
 			
 			List<FileItem> files = (List<FileItem>)upload.parseRequest(request);
 			

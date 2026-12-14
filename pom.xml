@@ -762,7 +762,7 @@
 		<cpsolver.version>1.4.99</cpsolver.version>
 		<hibernate.version>6.6.46.Final</hibernate.version>
 		<itext.version>2.1.7</itext.version>
-		<struts2.version>7.1.1</struts2.version>
+		<struts2.version>7.5.1</struts2.version>
 		<protobuf.version>4.34.1</protobuf.version>
 		<gwt.version>2.13.0</gwt.version>
 		<spring.version>6.2.19</spring.version>
