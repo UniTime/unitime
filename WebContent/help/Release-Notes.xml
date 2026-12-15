@@ -57,6 +57,26 @@
 				<line>For example, when used by an admin/advisor without having a student selected, the page would only show Scheduling Assistant sessions for the Student Scheduling Assistant page and Course Requests sessions for the Student Course Requests page.</line>
 			</description>
 		</item>
+		<item>
+			<name>Student Scheduling Dashboards: Filter</name>
+			<description>
+				<line>Added an ability to filter by a student's minimum or maximum credit.</line>
+				<line>Use min for a student's minimum credit and max for a student's maximum credit.</line>
+				<line>For example, credit:&lt;min to get a list of students with assigned credit hours below their minimum.</line>
+			</description>
+		</item>
+		<item>
+			<name>Student Scheduling Solver: Min Credit</name>
+			<description>
+				<line>Better combine min credit assignments with student and request priorities.</line>
+			</description>
+		</item>
+		<item>
+			<name>Customization: Banner Student API</name>
+			<description>
+				<line>Added an ability to access Banner's Student API via Ethos Integration API.</line>
+			</description>
+		</item>
 	</category>
 	<category>
 		<title>Event Management</title>
