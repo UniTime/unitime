@@ -65,6 +65,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gwt.user.client.rpc.IsSerializable;
+import com.google.gwt.user.client.rpc.RpcTokenException;
 import com.google.gwt.user.server.rpc.jakarta.XsrfProtectedServiceServlet;
 
 /**
@@ -86,8 +87,23 @@ public class GwtRpcServlet extends XsrfProtectedServiceServlet implements GwtRpc
 		WebApplicationContext applicationContext = WebApplicationContextUtils.getWebApplicationContext(getServletContext());
 		return (PermissionCheck)applicationContext.getBean("unitimePermissionCheck");
 	}
-
 	
+	@Override
+	public void log(String msg) {
+		log(msg, null);
+	}
+
+	@Override
+	public void log(String msg, Throwable t) {
+		if (t == null) {
+			sLog.info(msg);
+		} else if (t instanceof RpcTokenException) {
+			sLog.debug(msg, t);
+		} else {
+			sLog.warn(msg, t);
+		}
+	}
+
 	@Override
 	public void init() throws ServletException {
 		super.init();
