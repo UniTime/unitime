@@ -42,8 +42,6 @@ import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.ReservationService;
-import org.unitime.timetable.gwt.services.ReservationServiceAsync;
 import org.unitime.timetable.gwt.shared.ReservationInterface;
 import org.unitime.timetable.gwt.shared.ReservationInterface.Clazz;
 import org.unitime.timetable.gwt.shared.ReservationInterface.Config;
@@ -58,6 +56,10 @@ import org.unitime.timetable.gwt.shared.ReservationInterface.LCReservation;
 import org.unitime.timetable.gwt.shared.ReservationInterface.OverrideReservation;
 import org.unitime.timetable.gwt.shared.ReservationInterface.ReservationFilterRpcRequest;
 import org.unitime.timetable.gwt.shared.ReservationInterface.UniversalReservation;
+import org.unitime.timetable.gwt.shared.ReservationServices.FindReservationsRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.FindReservationsResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationsRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationsResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.dom.client.Style.Unit;
@@ -86,7 +88,6 @@ public class ReservationTable extends Composite {
 	protected static final GwtConstants CONSTANTS = GWT.create(GwtConstants.class);
 	public static final GwtResources RESOURCES =  GWT.create(GwtResources.class);
 	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
-	private final ReservationServiceAsync iReservationService = new org.unitime.timetable.gwt.services.XsrfReservationService(GWT.create(ReservationService.class));
 	private static DateTimeFormat sDF = ServerDateTimeFormat.getFormat(CONSTANTS.eventDateFormat());
 	private Long iOfferingId = null;
 	
@@ -208,7 +209,16 @@ public class ReservationTable extends Composite {
 	private void refresh() {
 		clear(true);
 		if (iOfferingId != null) {
-			iReservationService.getReservations(iOfferingId, iLoadCallback);
+			RPC.execute(new GetReservationsRequest(iOfferingId), new AsyncCallback<GetReservationsResponse>() {
+				@Override
+				public void onFailure(Throwable t) {
+					iLoadCallback.onFailure(t);
+				}
+				@Override
+				public void onSuccess(GetReservationsResponse r) {
+					iLoadCallback.onSuccess(r.getValue());
+				}
+			});
 		} else {
 			query(iLastQuery, null);
 		}
@@ -665,14 +675,14 @@ public class ReservationTable extends Composite {
 	public void query(ReservationFilterRpcRequest filter, final AsyncCallback<List<ReservationInterface>> callback) {
 		iLastQuery = filter;
 		clear(true);
-		iReservationService.findReservations(filter, new AsyncCallback<List<ReservationInterface>>() {
+		RPC.execute(new FindReservationsRequest(filter), new AsyncCallback<FindReservationsResponse>() {
 			
 			@Override
-			public void onSuccess(List<ReservationInterface> result) {
-				populate(result);
+			public void onSuccess(FindReservationsResponse result) {
+				populate(result.getValue());
 				iHeader.clearMessage();
 				if (callback != null)
-					callback.onSuccess(result);
+					callback.onSuccess(result.getValue());
 			}
 			
 			@Override

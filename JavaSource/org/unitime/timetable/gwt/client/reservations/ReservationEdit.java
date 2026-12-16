@@ -44,8 +44,6 @@ import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.ReservationService;
-import org.unitime.timetable.gwt.services.ReservationServiceAsync;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.CurriculumServices.GetCourseWidthRequest;
 import org.unitime.timetable.gwt.shared.CurriculumServices.GetCourseWidthResponse;
@@ -62,6 +60,22 @@ import org.unitime.timetable.gwt.shared.ReservationInterface.IdName;
 import org.unitime.timetable.gwt.shared.ReservationInterface.LCReservation;
 import org.unitime.timetable.gwt.shared.ReservationInterface.Offering;
 import org.unitime.timetable.gwt.shared.ReservationInterface.ReservationDefaultExpirationDatesRpcRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.DeleteRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.DeleteResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetAreasRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetAreasResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetCurriculaRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetCurriculaResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetOfferingByCourseNameRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetOfferingByCourseNameResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetOfferingRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetOfferingResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetStudentGroupsRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetStudentGroupsResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.SaveRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.SaveResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.dom.client.Style.Unit;
@@ -117,7 +131,6 @@ public class ReservationEdit extends Composite {
 	private DefaultExpirationDates iExpirations = null;
 	private UniTimeWidget<TextArea> iStudentFilter;
 	
-	private final ReservationServiceAsync iReservationService = new org.unitime.timetable.gwt.services.XsrfReservationService(GWT.create(ReservationService.class));
 	private int iStartDateLine, iExpirationLine, iReservedSpaceLine, iGroupLine, iCourseLine, iAreaLine, iStudentsLine, iCurriculumLine, iInclusionLine, iFilterLine;
 	
 	private CheckBox iCanOverlap, iMustBeUsed, iOverLimit, iAlwaysExpired;
@@ -225,16 +238,16 @@ public class ReservationEdit extends Composite {
 					iTitleAndButtons.setErrorMessage(MESSAGES.failedValidationCheckForm());
 				} else {
 					LoadingWidget.getInstance().show(MESSAGES.waitSavingReservation());
-					iReservationService.save(r, new AsyncCallback<Long>() {
+					RPC.execute(new SaveRequest(r), new AsyncCallback<SaveResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
 							iTitleAndButtons.setErrorMessage(caught.getMessage());
 						}
 						@Override
-						public void onSuccess(Long result) {
+						public void onSuccess(SaveResponse result) {
 							LoadingWidget.getInstance().hide();
-							EditFinishedEvent e = new EditFinishedEvent(result);
+							EditFinishedEvent e = new EditFinishedEvent(result.getValue());
 							for (EditFinishedHandler h: iEditFinishedHandlers)
 								h.onSave(e);
 						}
@@ -251,16 +264,16 @@ public class ReservationEdit extends Composite {
 					iTitleAndButtons.setErrorMessage(MESSAGES.failedValidationCheckForm());
 				} else {
 					LoadingWidget.getInstance().show(MESSAGES.waitSavingReservation());
-					iReservationService.save(r, new AsyncCallback<Long>() {
+					RPC.execute(new SaveRequest(r), new AsyncCallback<SaveResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
 							iTitleAndButtons.setErrorMessage(caught.getMessage());
 						}
 						@Override
-						public void onSuccess(Long result) {
+						public void onSuccess(SaveResponse result) {
 							LoadingWidget.getInstance().hide();
-							EditFinishedEvent e = new EditFinishedEvent(result);
+							EditFinishedEvent e = new EditFinishedEvent(result.getValue());
 							for (EditFinishedHandler h: iEditFinishedHandlers)
 								h.onPrevious(e);
 						}
@@ -278,16 +291,16 @@ public class ReservationEdit extends Composite {
 					iTitleAndButtons.setErrorMessage(MESSAGES.failedValidationCheckForm());
 				} else {
 					LoadingWidget.getInstance().show(MESSAGES.waitSavingReservation());
-					iReservationService.save(r, new AsyncCallback<Long>() {
+					RPC.execute(new SaveRequest(r), new AsyncCallback<SaveResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
 							iTitleAndButtons.setErrorMessage(caught.getMessage());
 						}
 						@Override
-						public void onSuccess(Long result) {
+						public void onSuccess(SaveResponse result) {
 							LoadingWidget.getInstance().hide();
-							EditFinishedEvent e = new EditFinishedEvent(result);
+							EditFinishedEvent e = new EditFinishedEvent(result.getValue());
 							for (EditFinishedHandler h: iEditFinishedHandlers)
 								h.onNext(e);
 						}
@@ -304,14 +317,14 @@ public class ReservationEdit extends Composite {
 				} else {
 					if (!Window.confirm(MESSAGES.confirmDeleteReservation())) return;
 					LoadingWidget.getInstance().show(MESSAGES.waitDeletingReservation());
-					iReservationService.delete(iReservation.getId(), new AsyncCallback<Boolean>() {
+					RPC.execute(new DeleteRequest(iReservation.getId()), new AsyncCallback<DeleteResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
 							iTitleAndButtons.setErrorMessage(caught.getMessage());
 						}
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(DeleteResponse result) {
 							LoadingWidget.getInstance().hide();
 							EditFinishedEvent e = new EditFinishedEvent(iReservation == null ? null : iReservation.getId());
 							for (EditFinishedHandler h: iEditFinishedHandlers)
@@ -642,14 +655,14 @@ public class ReservationEdit extends Composite {
 			@Override
 			public void onCourseSelection(CourseSelectionEvent event) {
 				if (event.getValue() != null && event.getValue().isCourse()) {
-					iReservationService.getOfferingByCourseName(event.getValue().getCourseName(), new AsyncCallback<Offering>() {
+					RPC.execute(new GetOfferingByCourseNameRequest(event.getValue().getCourseName()), new AsyncCallback<GetOfferingByCourseNameResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							iCourseBox.setError(caught.getMessage());
 						}
 						@Override
-						public void onSuccess(Offering result) {
-							setOffering(result);
+						public void onSuccess(GetOfferingByCourseNameResponse result) {
+							setOffering(result.getValue());
 						}
 					});
 				} else {
@@ -674,12 +687,13 @@ public class ReservationEdit extends Composite {
 				}
 			});
 		} else {
-			iReservationService.getReservation(Long.valueOf(id), new AsyncCallback<ReservationInterface>() {
+			RPC.execute(new GetReservationRequest(Long.valueOf(id)), new AsyncCallback<GetReservationResponse>() {
 				public void onFailure(Throwable caught) {
 					loadingFailed(caught);
 				}
 				@Override
-				public void onSuccess(final ReservationInterface reservation) {
+				public void onSuccess(final GetReservationResponse result) {
+					final ReservationInterface reservation = result.getValue();
 					if (reservation instanceof ReservationInterface.CurriculumReservation) {
 						new InitializationChain(new InitCurricula(), new InitExpirationDates()).execute(new AsyncCallback<Boolean>() {
 							@Override
@@ -789,15 +803,15 @@ public class ReservationEdit extends Composite {
 		} else {
 			iCourseBox.setEnabled(false);
 			LoadingWidget.getInstance().show(MESSAGES.waitLoadingReservation());
-			iReservationService.getOffering(offeringId, courseId, new AsyncCallback<Offering>() {
+			RPC.execute(new GetOfferingRequest(offeringId, courseId), new AsyncCallback<GetOfferingResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					loadingFailed(caught);
 				}
 
 				@Override
-				public void onSuccess(Offering result) {
-					setOffering(result);
+				public void onSuccess(GetOfferingResponse result) {
+					setOffering(result.getValue());
 					LoadingWidget.getInstance().hide();
 				}
 			});
@@ -859,13 +873,13 @@ public class ReservationEdit extends Composite {
 		iCurriculum.getWidget().clear();
 		iCurriculum.getWidget().addItem(MESSAGES.itemNone(), "");
 		iCurriculum.getWidget().setSelectedIndex(0);
-		iReservationService.getCurricula(iOffering.getId(), new AsyncCallback<List<Curriculum>>() {
+		RPC.execute(new GetCurriculaRequest(iOffering.getId()), new AsyncCallback<GetCurriculaResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				loadingFailed(caught);
 			}
 			@Override
-			public void onSuccess(List<Curriculum> result) {
+			public void onSuccess(GetCurriculaResponse result) {
 				int nrAreasSelected = 0;
 				String lastSelectedAreaId = null;
 				for (int i = 0; i < iArea.getWidget().getItemCount(); i++) {
@@ -874,7 +888,7 @@ public class ReservationEdit extends Composite {
 						lastSelectedAreaId = iArea.getWidget().getValue(i);
 					}
 				}
-				curricula: for (Curriculum curriculum: result) {
+				curricula: for (Curriculum curriculum: result.getValue()) {
 					iCurricula.put(curriculum.getId(), curriculum);
 					iCurriculum.getWidget().addItem(curriculum.getAbbv() + " - " + curriculum.getName() + " (" + curriculum.getLimit() + ")", curriculum.getId().toString());
 					if (nrAreasSelected == 1 && curriculum.getArea().getId().toString().equals(lastSelectedAreaId)) {
@@ -1489,18 +1503,18 @@ public class ReservationEdit extends Composite {
 
 		@Override
 		public void execute(final AsyncCallback<Boolean> callback) {
-			iReservationService.getStudentGroups(new AsyncCallback<List<IdName>>() {
+			RPC.execute(new GetStudentGroupsRequest(), new AsyncCallback<GetStudentGroupsResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					iType.getWidget().removeItem(2);
 					callback.onFailure(caught);
 				}
 				@Override
-				public void onSuccess(List<IdName> result) {
-					if (result.isEmpty()) {
+				public void onSuccess(GetStudentGroupsResponse result) {
+					if (result.getValue() == null || result.getValue().isEmpty()) {
 						iType.getWidget().removeItem(2);
 					} else {
-						for (IdName group: result) {
+						for (IdName group: result.getValue()) {
 							iGroup.getWidget().addItem(group.getAbbv() + " - " + group.getName() + " (" + group.getLimit() + ")", group.getId().toString());
 						}
 					}
@@ -1515,15 +1529,15 @@ public class ReservationEdit extends Composite {
 
 		@Override
 		public void execute(final AsyncCallback<Boolean> callback) {
-			iReservationService.getAreas(new AsyncCallback<List<Area>>() {
+			RPC.execute(new GetAreasRequest(), new AsyncCallback<GetAreasResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					callback.onFailure(caught);
 				}
 				
 				@Override
-				public void onSuccess(List<Area> result) {
-					for (Area c: result) {
+				public void onSuccess(GetAreasResponse result) {
+					for (Area c: result.getValue()) {
 						iArea.getWidget().addItem(c.getAbbv() + " - " + c.getName(), c.getId().toString());
 						iAreas.put(c.getId(), c);
 					}

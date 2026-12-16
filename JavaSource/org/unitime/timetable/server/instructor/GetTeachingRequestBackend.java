@@ -36,7 +36,6 @@ import org.unitime.timetable.gwt.command.client.GwtRpcException;
 import org.unitime.timetable.gwt.command.server.GwtRpcImplementation;
 import org.unitime.timetable.gwt.command.server.GwtRpcImplements;
 import org.unitime.timetable.gwt.resources.GwtMessages;
-import org.unitime.timetable.gwt.server.ReservationServlet;
 import org.unitime.timetable.gwt.shared.InstructorInterface;
 import org.unitime.timetable.gwt.shared.InstructorInterface.AttributeInterface;
 import org.unitime.timetable.gwt.shared.InstructorInterface.AttributeTypeInterface;
@@ -68,6 +67,7 @@ import org.unitime.timetable.model.dao.InstructorAttributeDAO;
 import org.unitime.timetable.model.dao.TeachingResponsibilityDAO;
 import org.unitime.timetable.security.SessionContext;
 import org.unitime.timetable.security.rights.Right;
+import org.unitime.timetable.server.reservation.ReservationBackend;
 import org.unitime.timetable.solver.ClassAssignmentProxy;
 import org.unitime.timetable.solver.service.AssignmentService;
 import org.unitime.timetable.util.NameFormat;
@@ -88,7 +88,7 @@ public class GetTeachingRequestBackend implements GwtRpcImplementation<GetReques
 			throw new GwtRpcException(MESSAGES.errorOfferingDoesNotExist(request.getOfferingId().toString()));
 		context.checkPermission(offering.getDepartment(), Right.InstructorAssignmentPreferences);
 		GetRequestsRpcResponse response = new GetRequestsRpcResponse();
-		response.setOffering(ReservationServlet.convert(offering, null, InstructionalOfferingDAO.getInstance().getSession(), null, context, classAssignmentService.getAssignment()));
+		response.setOffering(ReservationBackend.convert(offering, null, InstructionalOfferingDAO.getInstance().getSession(), null, context, classAssignmentService.getAssignment()));
 		
 		for (InstructorAttribute attribute: InstructorAttributeDAO.getInstance().getSession().createQuery(
 				"from InstructorAttribute a where a.session.uniqueId = :sessionId and (a.department is null or a.department.uniqueId = :departmentId) order by a.name", InstructorAttribute.class

@@ -19,7 +19,6 @@
 */
 package org.unitime.timetable.dataexchange;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Base64;

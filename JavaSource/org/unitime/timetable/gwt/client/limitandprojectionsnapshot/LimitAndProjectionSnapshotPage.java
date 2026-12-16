@@ -19,18 +19,22 @@
 */
 package org.unitime.timetable.gwt.client.limitandprojectionsnapshot;
 
-import java.util.Date;
-
 import org.unitime.timetable.gwt.client.ToolBox;
 import org.unitime.timetable.gwt.client.page.UniTimeNotifications;
 import org.unitime.timetable.gwt.client.widgets.FilterPanel;
 import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
 import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.LimitAndProjectionSnapshotService;
-import org.unitime.timetable.gwt.services.LimitAndProjectionSnapshotServiceAsync;
+import org.unitime.timetable.gwt.shared.LimitAndProjectionSnapshotServices.CanTakeSnapshotRequest;
+import org.unitime.timetable.gwt.shared.LimitAndProjectionSnapshotServices.CanTakeSnapshotResponse;
+import org.unitime.timetable.gwt.shared.LimitAndProjectionSnapshotServices.GetCurrentSnapshotDateRequest;
+import org.unitime.timetable.gwt.shared.LimitAndProjectionSnapshotServices.GetCurrentSnapshotDateResponse;
+import org.unitime.timetable.gwt.shared.LimitAndProjectionSnapshotServices.TakeSnapshotRequest;
+import org.unitime.timetable.gwt.shared.LimitAndProjectionSnapshotServices.TakeSnapshotResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ClickEvent;
@@ -53,7 +57,7 @@ public class LimitAndProjectionSnapshotPage extends Composite {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
 	protected static final GwtResources RESOURCES = GWT.create(GwtResources.class);
 	protected static final GwtConstants CONSTANTS = GWT.create(GwtConstants.class);
-	private final LimitAndProjectionSnapshotServiceAsync iLimitAndProjectionSnapshotService = new org.unitime.timetable.gwt.services.XsrfLimitAndProjectionSnapshotService(GWT.create(LimitAndProjectionSnapshotService.class));
+	private static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	protected static DateTimeFormat sLoadDateFormat = DateTimeFormat.getFormat(CONSTANTS.timeStampFormat());
 	
 	private Label iCurrentSnapshotDateLabel = null;
@@ -88,23 +92,26 @@ public class LimitAndProjectionSnapshotPage extends Composite {
 		iStoreSnapshot.setEnabled(false);
 		iStoreSnapshot.addStyleName("unitime-NoPrint");
 		iCurrentSnapshotDatePanel.addRight(iStoreSnapshot);
-		iLimitAndProjectionSnapshotService.canTakeSnapshot(new AsyncCallback<Boolean>() {
+		RPC.execute(new CanTakeSnapshotRequest(), new AsyncCallback<CanTakeSnapshotResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(Boolean result) {
-				iStoreSnapshot.setEnabled(result);
+			public void onSuccess(CanTakeSnapshotResponse result) {
+				iStoreSnapshot.setEnabled(result.getValue());
 			}
 		});
 				
-		iLimitAndProjectionSnapshotService.getCurrentSnapshotDate(new AsyncCallback<Date>() {
+		RPC.execute(new GetCurrentSnapshotDateRequest(), new AsyncCallback<GetCurrentSnapshotDateResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(Date result) {
-				iCurrentSnapshotDateLabel.setText(sLoadDateFormat.format(result));
+			public void onSuccess(GetCurrentSnapshotDateResponse result) {
+				if (result != null && result.getValue() != null)
+					iCurrentSnapshotDateLabel.setText(sLoadDateFormat.format(result.getValue()));
+				else
+					iCurrentSnapshotDateLabel.setText("");
 			}
 		});
 		iLimitAndProjectionSnapshotPanel.add(iCurrentSnapshotDatePanel);
@@ -131,11 +138,14 @@ public class LimitAndProjectionSnapshotPage extends Composite {
 		iStoreSnapshot.setEnabled(false);
 		iErrorPanel.setErrorMessage(null);
 		LoadingWidget.getInstance().show(MESSAGES.waitStoringSnapshot());
-		iLimitAndProjectionSnapshotService.takeSnapshot(new AsyncCallback<Date>() {
+		RPC.execute(new TakeSnapshotRequest(), new AsyncCallback<TakeSnapshotResponse>() {
 			@Override
-			public void onSuccess(Date result) {
+			public void onSuccess(TakeSnapshotResponse result) {
 				LoadingWidget.getInstance().hide();
-				iCurrentSnapshotDateLabel.setText(sLoadDateFormat.format(result));
+				if (result != null && result.getValue() != null)
+					iCurrentSnapshotDateLabel.setText(sLoadDateFormat.format(result.getValue()));
+				else
+					iCurrentSnapshotDateLabel.setText("");
 				iStoreSnapshot.setEnabled(true);
 			}
 			

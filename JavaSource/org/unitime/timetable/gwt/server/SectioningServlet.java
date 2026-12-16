@@ -45,6 +45,7 @@ import org.joda.time.Days;
 import org.joda.time.LocalDate;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -59,6 +60,7 @@ import org.unitime.timetable.defaults.CommonValues;
 import org.unitime.timetable.defaults.SessionAttribute;
 import org.unitime.timetable.defaults.UserProperty;
 import org.unitime.timetable.gwt.client.sectioning.SectioningStatusFilterBox.SectioningStatusFilterRpcRequest;
+import org.unitime.timetable.gwt.command.server.GwtRpcImplementation;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.services.SectioningService;
@@ -79,6 +81,8 @@ import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.AdvisorCourseR
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.AdvisorNote;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.EligibilityCheck;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.EligibilityCheck.EligibilityFlag;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationsRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationsResponse;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.GradeMode;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.SectioningProperties;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentGroupInfo;
@@ -291,6 +295,7 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 		return Customization.ExternalTermProvider.getProvider();
 	}
 	
+	private @Autowired ApplicationContext applicationContext;
 	private @Autowired AuthenticationManager authenticationManager;
 	private AuthenticationManager getAuthenticationManager() { return authenticationManager; }
 	private @Autowired SessionContext sessionContext;
@@ -4191,7 +4196,8 @@ public class SectioningServlet extends XsrfProtectedServiceServlet implements Se
 			OnlineSectioningServer server = getServerInstance(sessionContext.getUser().getCurrentAcademicSessionId(), true);
 			if (server != null)
 				return server.execute(server.createAction(GetReservationsAction.class).forOfferingId(offeringId), currentUser());
-			return new ReservationServlet().withSessionContext(sessionContext).getReservations(offeringId);
+			GwtRpcImplementation<GetReservationsRequest, GetReservationsResponse> service = (GwtRpcImplementation<GetReservationsRequest, GetReservationsResponse>)applicationContext.getBean(GetReservationsRequest.class.getName());
+			return service.execute(new GetReservationsRequest(offeringId), sessionContext).getValue();
 		} else {
 			StudentSolverProxy server = getStudentSolver();
 			if (server == null) 

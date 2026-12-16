@@ -29,12 +29,16 @@ import org.unitime.timetable.gwt.client.page.UniTimePageLabel;
 import org.unitime.timetable.gwt.client.reservations.ReservationEdit.EditFinishedEvent;
 import org.unitime.timetable.gwt.client.widgets.FilterPanel;
 import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.GwtResources;
-import org.unitime.timetable.gwt.services.ReservationService;
-import org.unitime.timetable.gwt.services.ReservationServiceAsync;
 import org.unitime.timetable.gwt.shared.ReservationInterface;
+import org.unitime.timetable.gwt.shared.ReservationServices.CanAddReservationRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.CanAddReservationResponse;
+import org.unitime.timetable.gwt.shared.ReservationServices.LastReservationFilterRequest;
+import org.unitime.timetable.gwt.shared.ReservationServices.LastReservationFilterResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.Scheduler;
@@ -63,7 +67,7 @@ public class ReservationsPage extends Composite {
 	protected static final GwtMessages MESSAGES = GWT.create(GwtMessages.class);
 	protected static final GwtResources RESOURCES = GWT.create(GwtResources.class);
 	protected static final GwtConstants CONSTANTS = GWT.create(GwtConstants.class);
-	private final ReservationServiceAsync iReservationService = new org.unitime.timetable.gwt.services.XsrfReservationService(GWT.create(ReservationService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private ReservationFilterBox iFilter = null;
 	private Button iSearch = null;
@@ -108,13 +112,13 @@ public class ReservationsPage extends Composite {
 		iNew.setEnabled(false);
 		iNew.addStyleName("unitime-NoPrint");
 		iFilterPanel.addRight(iNew);
-		iReservationService.canAddReservation(new AsyncCallback<Boolean>() {
+		RPC.execute(new CanAddReservationRequest(), new AsyncCallback<CanAddReservationResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 			}
 			@Override
-			public void onSuccess(Boolean result) {
-				iNew.setEnabled(result);
+			public void onSuccess(CanAddReservationResponse result) {
+				iNew.setEnabled(result.getValue());
 			}
 		});
 				
@@ -158,12 +162,12 @@ public class ReservationsPage extends Composite {
 			iFilter.setValue(Window.Location.getParameter("q"), true);
 			loadReservations();
 		} else {
-			iReservationService.lastReservationFilter(new AsyncCallback<String>() {
+			RPC.execute(new LastReservationFilterRequest(), new AsyncCallback<LastReservationFilterResponse>() {
 				
 				@Override
-				public void onSuccess(String result) {
+				public void onSuccess(LastReservationFilterResponse result) {
 					if (iFilter.getValue().isEmpty()) {
-						iFilter.setValue(result, true);
+						iFilter.setValue(result.getValue(), true);
 						if (CONSTANTS.searchWhenPageIsLoaded()) loadReservations();
 					}
 				}
