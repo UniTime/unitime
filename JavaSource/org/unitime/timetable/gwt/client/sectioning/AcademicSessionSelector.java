@@ -20,7 +20,6 @@
 package org.unitime.timetable.gwt.client.sectioning;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Vector;
 
@@ -29,11 +28,13 @@ import org.unitime.timetable.gwt.client.aria.AriaStatus;
 import org.unitime.timetable.gwt.client.page.InfoPanel;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader;
+import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListAcademicSessionsRequest;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.dom.client.Style.FontStyle;
@@ -53,14 +54,13 @@ import com.google.gwt.user.client.ui.Label;
 public class AcademicSessionSelector implements AcademicSessionProvider, AcademicSessionProvider.HasMode {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private InfoPanel iPanel;
 	private AcademicSessionInfo iSession = null;
 	
 	private DialogBox iDialog;
 	private UniTimeTable<AcademicSessionInfo> iSessions;
-	
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
 	
 	private Vector<AcademicSessionChangeHandler> iAcademicSessionChangeHandlers = new Vector<AcademicSessionChangeHandler>();
 	private StudentSectioningPage.Mode iMode;
@@ -144,14 +144,14 @@ public class AcademicSessionSelector implements AcademicSessionProvider, Academi
 		AriaStatus.getInstance().setText(ARIA.sessionSelectorDialogSelected(session.getYear(), session.getTerm(), session.getCampus()));
 	}
 	
-	protected void listAcademicSessions(AsyncCallback<Collection<AcademicSessionInfo>> callback) {
-		iSectioningService.listAcademicSessions(iMode.isSectioning(), callback);
+	protected void listAcademicSessions(AsyncCallback<GwtRpcResponseList<AcademicSessionInfo>> callback) {
+		RPC.execute(new ListAcademicSessionsRequest(iMode.isSectioning()), callback);
 	}
 	
 	public void selectSession() {
 		iDialog.setAutoHideEnabled(getAcademicSessionId()!=null);
-		listAcademicSessions(new AsyncCallback<Collection<AcademicSessionInfo>>() {
-			public void onSuccess(Collection<AcademicSessionInfo> result) {
+		listAcademicSessions(new AsyncCallback<GwtRpcResponseList<AcademicSessionInfo>>() {
+			public void onSuccess(GwtRpcResponseList<AcademicSessionInfo> result) {
 				iSessions.clearTable(1);
 				int row = 1;
 				int lastSession = -1;
@@ -211,8 +211,8 @@ public class AcademicSessionSelector implements AcademicSessionProvider, Academi
 		} else if (iSession != null && matcher.match(iSession)) {
 			callback.onSuccess(true);
 		} else {
-			listAcademicSessions(new AsyncCallback<Collection<AcademicSessionInfo>>() {
-				public void onSuccess(Collection<AcademicSessionInfo> result) {
+			listAcademicSessions(new AsyncCallback<GwtRpcResponseList<AcademicSessionInfo>>() {
+				public void onSuccess(GwtRpcResponseList<AcademicSessionInfo> result) {
 					List<AcademicSessionInfo> match = new ArrayList<AcademicSessionInfo>();
 					for (AcademicSessionInfo session: result) {
 						if (matcher.match(session)) { match.add(session); }

@@ -53,7 +53,7 @@ public class RetrieveCourseDetailsBackend extends CurriculumBackend implements G
 						new AcademicSessionInfo(courseOffering.getSubjectArea().getSession()),
 						courseOffering.getSubjectAreaAbbv(), courseOffering.getCourseNbr());
 				sLog.debug("Details of length " + details.length() + " retrieved (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-				return new RetrieveCourseDetailsResponse(details);
+				return new RetrieveCourseDetailsResponse().forValue(details);
 			} finally {
 				hibSession.close();
 			}

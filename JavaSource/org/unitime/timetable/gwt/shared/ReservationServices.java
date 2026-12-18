@@ -22,7 +22,7 @@ package org.unitime.timetable.gwt.shared;
 import java.util.List;
 
 import org.unitime.timetable.gwt.command.client.GwtRpcRequest;
-import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
+import org.unitime.timetable.gwt.command.client.GwtRpcResp;
 
 public class ReservationServices {
 	public static class GetOfferingRequest implements GwtRpcRequest<GetOfferingResponse> {
@@ -36,13 +36,7 @@ public class ReservationServices {
 		public void setCourseId(Long courseId) { iCourseId = courseId; }
 	}
 
-	public static class GetOfferingResponse implements GwtRpcResponse {
-		ReservationInterface.Offering iValue;
-		public GetOfferingResponse() {}
-		public GetOfferingResponse(ReservationInterface.Offering value) { iValue = value; }
-		public ReservationInterface.Offering getValue() { return iValue; }
-		public void setValue(ReservationInterface.Offering value) { iValue = value; }
-	}
+	public static class GetOfferingResponse extends GwtRpcResp<ReservationInterface.Offering> {}
 
 	public static class GetOfferingByCourseNameRequest implements GwtRpcRequest<GetOfferingByCourseNameResponse> {
 		String iCourse;
@@ -52,37 +46,19 @@ public class ReservationServices {
 		public void setCourse(String course) { iCourse = course; }
 	}
 
-	public static class GetOfferingByCourseNameResponse implements GwtRpcResponse {
-		ReservationInterface.Offering iValue;
-		public GetOfferingByCourseNameResponse() {}
-		public GetOfferingByCourseNameResponse(ReservationInterface.Offering value) { iValue = value; }
-		public ReservationInterface.Offering getValue() { return iValue; }
-		public void setValue(ReservationInterface.Offering value) { iValue = value; }
-	}
+	public static class GetOfferingByCourseNameResponse extends GwtRpcResp<ReservationInterface.Offering> {}
 
 	public static class GetAreasRequest implements GwtRpcRequest<GetAreasResponse> {
 		public GetAreasRequest() {}
 	}
 
-	public static class GetAreasResponse implements GwtRpcResponse {
-		List<ReservationInterface.Area> iValue;
-		public GetAreasResponse() {}
-		public GetAreasResponse(List<ReservationInterface.Area> value) { iValue = value; }
-		public List<ReservationInterface.Area> getValue() { return iValue; }
-		public void setValue(List<ReservationInterface.Area> value) { iValue = value; }
-	}
+	public static class GetAreasResponse extends GwtRpcResp<List<ReservationInterface.Area>> {}
 
 	public static class GetStudentGroupsRequest implements GwtRpcRequest<GetStudentGroupsResponse> {
 		public GetStudentGroupsRequest() {}
 	}
 
-	public static class GetStudentGroupsResponse implements GwtRpcResponse {
-		List<ReservationInterface.IdName> iValue;
-		public GetStudentGroupsResponse() {}
-		public GetStudentGroupsResponse(List<ReservationInterface.IdName> value) { iValue = value; }
-		public List<ReservationInterface.IdName> getValue() { return iValue; }
-		public void setValue(List<ReservationInterface.IdName> value) { iValue = value; }
-	}
+	public static class GetStudentGroupsResponse extends GwtRpcResp<List<ReservationInterface.IdName>> {}
 
 	public static class GetCurriculaRequest implements GwtRpcRequest<GetCurriculaResponse> {
 		Long iOfferingId;
@@ -92,13 +68,7 @@ public class ReservationServices {
 		public void setOfferingId(Long offeringId) { iOfferingId = offeringId; }
 	}
 
-	public static class GetCurriculaResponse implements GwtRpcResponse {
-		List<ReservationInterface.Curriculum> iValue;
-		public GetCurriculaResponse() {}
-		public GetCurriculaResponse(List<ReservationInterface.Curriculum> value) { iValue = value; }
-		public List<ReservationInterface.Curriculum> getValue() { return iValue; }
-		public void setValue(List<ReservationInterface.Curriculum> value) { iValue = value; }
-	}
+	public static class GetCurriculaResponse extends GwtRpcResp<List<ReservationInterface.Curriculum>> {}
 
 	public static class GetReservationRequest implements GwtRpcRequest<GetReservationResponse> {
 		Long iReservationId;
@@ -108,13 +78,7 @@ public class ReservationServices {
 		public void setReservationId(Long reservationId) { iReservationId = reservationId; }
 	}
 
-	public static class GetReservationResponse implements GwtRpcResponse {
-		ReservationInterface iValue;
-		public GetReservationResponse() {}
-		public GetReservationResponse(ReservationInterface value) { iValue = value; }
-		public ReservationInterface getValue() { return iValue; }
-		public void setValue(ReservationInterface value) { iValue = value; }
-	}
+	public static class GetReservationResponse extends GwtRpcResp<ReservationInterface> {}
 
 	public static class GetReservationsRequest implements GwtRpcRequest<GetReservationsResponse> {
 		Long iOfferingId;
@@ -124,13 +88,7 @@ public class ReservationServices {
 		public void setOfferingId(Long offeringId) { iOfferingId = offeringId; }
 	}
 
-	public static class GetReservationsResponse implements GwtRpcResponse {
-		List<ReservationInterface> iValue;
-		public GetReservationsResponse() {}
-		public GetReservationsResponse(List<ReservationInterface> value) { iValue = value; }
-		public List<ReservationInterface> getValue() { return iValue; }
-		public void setValue(List<ReservationInterface> value) { iValue = value; }
-	}
+	public static class GetReservationsResponse extends GwtRpcResp<List<ReservationInterface>> {}
 
 	public static class SaveRequest implements GwtRpcRequest<SaveResponse> {
 		ReservationInterface iReservation;
@@ -140,13 +98,7 @@ public class ReservationServices {
 		public void setReservation(ReservationInterface reservation) { iReservation = reservation; }
 	}
 
-	public static class SaveResponse implements GwtRpcResponse {
-		Long iValue;
-		public SaveResponse() {}
-		public SaveResponse(Long value) { iValue = value; }
-		public Long getValue() { return iValue; }
-		public void setValue(Long value) { iValue = value; }
-	}
+	public static class SaveResponse extends GwtRpcResp<Long> {}
 
 	public static class DeleteRequest implements GwtRpcRequest<DeleteResponse> {
 		Long iReservationId;
@@ -156,37 +108,19 @@ public class ReservationServices {
 		public void setReservationId(Long reservationId) { iReservationId = reservationId; }
 	}
 
-	public static class DeleteResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public DeleteResponse() {}
-		public DeleteResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class DeleteResponse extends GwtRpcResp<Boolean> {}
 
 	public static class CanAddReservationRequest implements GwtRpcRequest<CanAddReservationResponse> {
 		public CanAddReservationRequest() {}
 	}
 
-	public static class CanAddReservationResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public CanAddReservationResponse() {}
-		public CanAddReservationResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class CanAddReservationResponse extends GwtRpcResp<Boolean> {}
 
 	public static class LastReservationFilterRequest implements GwtRpcRequest<LastReservationFilterResponse> {
 		public LastReservationFilterRequest() {}
 	}
 
-	public static class LastReservationFilterResponse implements GwtRpcResponse {
-		String iValue;
-		public LastReservationFilterResponse() {}
-		public LastReservationFilterResponse(String value) { iValue = value; }
-		public String getValue() { return iValue; }
-		public void setValue(String value) { iValue = value; }
-	}
+	public static class LastReservationFilterResponse extends GwtRpcResp<String> {}
 
 	public static class FindReservationsRequest implements GwtRpcRequest<FindReservationsResponse> {
 		ReservationInterface.ReservationFilterRpcRequest iFilter;
@@ -196,11 +130,5 @@ public class ReservationServices {
 		public void setFilter(ReservationInterface.ReservationFilterRpcRequest filter) { iFilter = filter; }
 	}
 
-	public static class FindReservationsResponse implements GwtRpcResponse {
-		List<ReservationInterface> iValue;
-		public FindReservationsResponse() {}
-		public FindReservationsResponse(List<ReservationInterface> value) { iValue = value; }
-		public List<ReservationInterface> getValue() { return iValue; }
-		public void setValue(List<ReservationInterface> value) { iValue = value; }
-	}
+	public static class FindReservationsResponse extends GwtRpcResp<List<ReservationInterface>> {}
 }

@@ -32,7 +32,6 @@ import java.util.TreeSet;
 import org.unitime.localization.impl.Localization;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.server.DayCode;
-import org.unitime.timetable.gwt.server.SectioningServlet;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface;
 import org.unitime.timetable.gwt.shared.SectioningException;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
@@ -64,6 +63,7 @@ import org.unitime.timetable.onlinesectioning.model.XCourseId;
 import org.unitime.timetable.onlinesectioning.model.XRequest;
 import org.unitime.timetable.onlinesectioning.model.XStudent;
 import org.unitime.timetable.onlinesectioning.model.XStudentId;
+import org.unitime.timetable.server.sectioning.services.SectioningBackend;
 
 /**
  * @author Tomas Muller
@@ -180,7 +180,7 @@ public class SaveStudentRequests implements OnlineSectioningAction<CourseRequest
 		if (rc.hasCourseId())
 			return CourseOfferingDAO.getInstance().get(rc.getCourseId(), hibSession);
 		if (rc.hasCourseName())
-			return SectioningServlet.lookupCourse(hibSession, sessionId, studentId, rc.getCourseName(), null);
+			return SectioningBackend.lookupCourse(hibSession, sessionId, studentId, rc.getCourseName(), null);
 		return null;
 	}
 	

@@ -42,14 +42,20 @@ import org.unitime.timetable.gwt.client.sectioning.SectioningStatusFilterBox.Sec
 import org.unitime.timetable.gwt.client.sectioning.SectioningStatusPage.ChangeLogComparator;
 import org.unitime.timetable.gwt.client.sectioning.SectioningStatusPage.EnrollmentComparator;
 import org.unitime.timetable.gwt.client.sectioning.SectioningStatusPage.StudentComparator;
+import org.unitime.timetable.gwt.command.server.GwtRpcImplementation;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.AdvisedInfoInterface;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.EnrollmentInfo;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.SectioningAction;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.StudentInfo;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeLogRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeLogResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindEnrollmentInfosRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindEnrollmentInfosResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindStudentInfosRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindStudentInfosResponse;
 import org.unitime.timetable.security.UserAuthority;
 import org.unitime.timetable.security.qualifiers.SimpleQualifier;
 import org.unitime.timetable.security.rights.Right;
@@ -110,13 +116,14 @@ public class StudentSchedulingDashboardExportCSV implements Exporter {
     		}
     	}
     	
-    	SectioningService service = (SectioningService)applicationContext.getBean("sectioning.gwt");
     	if (tab == 0) {
     		Set<Long> courseIds = new HashSet<Long>();
     		if (helper.getParameter("c") != null)
         		for (String value: helper.getParameterValues("c"))
         			courseIds.add(Long.valueOf(value));
-    		List<EnrollmentInfo> enrollments = service.findEnrollmentInfos(online, query, filter, null);
+    		GwtRpcImplementation<FindEnrollmentInfosRequest, FindEnrollmentInfosResponse> service =
+    				(GwtRpcImplementation<FindEnrollmentInfosRequest, FindEnrollmentInfosResponse>)applicationContext.getBean(FindEnrollmentInfosRequest.class.getName());
+    		List<EnrollmentInfo> enrollments = service.execute(new FindEnrollmentInfosRequest(online, query, filter, null), helper.getSessionContext()).getValue();
     		if (enrollments != null && sort != 0) {
     			boolean asc = (sort > 0);
     			EnrollmentComparator.SortBy sortBy = EnrollmentComparator.SortBy.values()[Math.abs(sort) - 1];
@@ -128,7 +135,7 @@ public class StudentSchedulingDashboardExportCSV implements Exporter {
     			for (EnrollmentInfo e: enrollments) {
     				allEnrollments.add(e);
     				if (e.getCourseId() != null && courseIds.contains(e.getCourseId())) {
-    					List<EnrollmentInfo> classEnrollments = service.findEnrollmentInfos(online, query, filter, e.getCourseId());
+    					List<EnrollmentInfo> classEnrollments = service.execute(new FindEnrollmentInfosRequest(online, query, filter, e.getCourseId()), helper.getSessionContext()).getValue();
     					if (classEnrollments != null)
     						allEnrollments.addAll(classEnrollments);
     				}
@@ -139,7 +146,9 @@ public class StudentSchedulingDashboardExportCSV implements Exporter {
     		}
     		
     	} else if (tab == 1) {
-    		List<StudentInfo> students = service.findStudentInfos(online, query, filter);
+    		GwtRpcImplementation<FindStudentInfosRequest, FindStudentInfosResponse> service =
+    				(GwtRpcImplementation<FindStudentInfosRequest, FindStudentInfosResponse>)applicationContext.getBean(FindStudentInfosRequest.class.getName());
+    		List<StudentInfo> students = service.execute(new FindStudentInfosRequest(online, query, filter), helper.getSessionContext()).getValue();
     		if (students != null && sort != 0) {
     			boolean asc = (sort > 0);
     			StudentComparator.SortBy sortBy = StudentComparator.SortBy.values()[Math.abs(sort) - 1];
@@ -148,7 +157,9 @@ public class StudentSchedulingDashboardExportCSV implements Exporter {
     		}
     		populateStudentTable(helper, online, students);
     	} else if (online) {
-    		List<SectioningAction> changelog = service.changeLog(query);
+    		GwtRpcImplementation<ChangeLogRequest, ChangeLogResponse> service =
+    				(GwtRpcImplementation<ChangeLogRequest, ChangeLogResponse>)applicationContext.getBean(ChangeLogRequest.class.getName());
+    		List<SectioningAction> changelog = service.execute(new ChangeLogRequest(query), helper.getSessionContext()).getValue();
     		if (changelog != null && sort != 0) {
     			boolean asc = (sort > 0);
     			ChangeLogComparator.SortBy sortBy = ChangeLogComparator.SortBy.values()[Math.abs(sort) - 1];

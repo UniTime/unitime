@@ -31,6 +31,6 @@ public class LoadAcademicClassificationsBackend extends CurriculumBackend implem
 	@Override
 	@PreAuthorize("checkPermission('CurriculumView')")
 	public LoadAcademicClassificationsResponse execute(LoadAcademicClassificationsRequest request, SessionContext context) {
-		return new LoadAcademicClassificationsResponse(loadAcademicClassifications(getAcademicSessionId(context)));
+		return new LoadAcademicClassificationsResponse().forValue(loadAcademicClassifications(getAcademicSessionId(context)));
 	}
 }

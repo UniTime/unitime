@@ -32,8 +32,8 @@ import org.unitime.localization.messages.SecurityMessages;
 import org.unitime.timetable.StartupService;
 import org.unitime.timetable.defaults.ApplicationProperty;
 import org.unitime.timetable.defaults.UserProperty;
-import org.unitime.timetable.gwt.services.SectioningService;
 import org.unitime.timetable.gwt.shared.SectioningException;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListAcademicSessionsRequest;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider.AcademicSessionInfo;
 import org.unitime.timetable.model.Roles;
 import org.unitime.timetable.model.Session;
@@ -50,6 +50,7 @@ import org.unitime.timetable.security.context.HttpSessionContext;
 import org.unitime.timetable.security.context.UniTimeUserContext;
 import org.unitime.timetable.security.qualifiers.SimpleQualifier;
 import org.unitime.timetable.security.rights.Right;
+import org.unitime.timetable.server.sectioning.services.assistant.ListAcademicSessionsBackend;
 import org.unitime.timetable.solver.service.SolverServerService;
 import org.unitime.timetable.spring.SpringApplicationContextHolder;
 import org.unitime.timetable.util.AccessDeniedException;
@@ -208,7 +209,7 @@ public class RedirectFilter implements Filter {
 		}
 		
 		// Select current role -> prefer advisor, than student in the matching academic session
-		SectioningService service = (SectioningService)SpringApplicationContextHolder.getBean("sectioning.gwt");
+		ListAcademicSessionsBackend service = (ListAcademicSessionsBackend)SpringApplicationContextHolder.getBean(ListAcademicSessionsRequest.class.getName());
 		if (sessionContext.isAuthenticated()) {
 			UserAuthority preferredAuthority = null;
 			try {

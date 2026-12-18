@@ -31,18 +31,20 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeConfirmationDialog;
 import org.unitime.timetable.gwt.client.widgets.UniTimeDialogBox;
 import org.unitime.timetable.gwt.client.widgets.WebTable;
 import org.unitime.timetable.gwt.client.widgets.WebTable.RowClickEvent;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.CourseAssignment;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.SpecialRegistrationInterface.SpecialRegistrationContext;
 import org.unitime.timetable.gwt.shared.SectioningException;
+import org.unitime.timetable.gwt.shared.SectioningServices.ComputeSuggestionsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ComputeSuggestionsResponse;
 
 import com.google.gwt.aria.client.Id;
 import com.google.gwt.aria.client.Roles;
@@ -87,11 +89,10 @@ public class SuggestionsBox extends UniTimeDialogBox {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
 	public static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
-
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private ClassAssignmentInterface.ClassAssignment iAssignment;
-	private AsyncCallback<Collection<ClassAssignmentInterface>> iCallback = null;
+	private AsyncCallback<ComputeSuggestionsResponse> iCallback = null;
 	private AsyncCallback<ClassAssignmentInterface> iCustomCallback = null;
 	private RequestedCourse iCourse;
 	
@@ -252,7 +253,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 								iRequest.setSpaceConflictsAllowed(iAllChoices.getValue() && iSpecReg.areSpaceConflictsAllowed());
 								iRequest.setLinkedConflictsAllowed(iAllChoices.getValue() && iSpecReg.areLinkedConflictsAllowed());
 								iRequest.setDeadlineConflictsAllowed(iAllChoices.getValue() && iSpecReg.areDeadlineConflictsAllowed());
-								iSectioningService.computeSuggestions(iRequest, iCurrent, iIndex, iFilter.getText(), iCallback);
+								RPC.execute(new ComputeSuggestionsRequest(iRequest, iCurrent, iIndex, iFilter.getText()), iCallback);
 							}
 						});
 					} else {
@@ -262,7 +263,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 						iRequest.setSpaceConflictsAllowed(iAllChoices.getValue() && iSpecReg.areSpaceConflictsAllowed());
 						iRequest.setLinkedConflictsAllowed(iAllChoices.getValue() && iSpecReg.areLinkedConflictsAllowed());
 						iRequest.setDeadlineConflictsAllowed(iAllChoices.getValue() && iSpecReg.areDeadlineConflictsAllowed());
-						iSectioningService.computeSuggestions(iRequest, iCurrent, iIndex, iFilter.getText(), iCallback);
+						RPC.execute(new ComputeSuggestionsRequest(iRequest, iCurrent, iIndex, iFilter.getText()), iCallback);
 					}
 				}
 			});
@@ -277,7 +278,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 		iMessages.setStyleName("message");
 		panel.add(iMessages);
 		
-		iCallback = new AsyncCallback<Collection<ClassAssignmentInterface>>() {
+		iCallback = new AsyncCallback<ComputeSuggestionsResponse>() {
 			public void onFailure(Throwable caught) {
 				iSuggestions.clearData(true);
 				iSuggestions.setEmptyMessage("<span style='color:#ec0000;'>" + caught.getMessage() + "</span>");
@@ -306,9 +307,9 @@ public class SuggestionsBox extends UniTimeDialogBox {
 				return clazz.getTimeString(CONSTANTS.shortDays(), CONSTANTS.useAmPm(), MESSAGES.arrangeHours());
 			}
 
-			public void onSuccess(Collection<ClassAssignmentInterface> result) {
+			public void onSuccess(ComputeSuggestionsResponse result) {
 				boolean hasNoDropChange = false;
-				for (ClassAssignmentInterface a: result) {
+				for (ClassAssignmentInterface a: result.getValue()) {
 					boolean hasDropCourse = false;
 					for (CourseAssignment c: a.getCourseAssignments()) {
 						if (c.isTeachingAssignment() || c.isFreeTime()) continue;
@@ -326,7 +327,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 					}
 				}
 				boolean showing = isShowing();
-				showResults(result);
+				showResults(result.getValue());
 				if (iAllChoices != null && !iAllChoices.getValue() && iSpecReg.isEnabled() && (iSpecReg.areTimeConflictsAllowed() || iSpecReg.areSpaceConflictsAllowed()) && // !iSpecReg.isDisclaimerAccepted() &&
 					!hasNoDropChange && iFilter.getText().isEmpty() && iIndex >= 0 && !iCurrent.get(iIndex).isCourseAssigned() && !iCurrent.get(iIndex).isFreeTime() && !showing) {
 					UniTimeConfirmationDialog.confirm((iSpecReg.isDisclaimerAccepted() ? "" : MESSAGES.disclaimerNoSuggestionsWarning() + "\n") + (iSpecReg.areSpaceConflictsAllowed() ? (iSpecReg.areTimeConflictsAllowed() ?
@@ -343,7 +344,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 									iRequest.setSpaceConflictsAllowed(iAllChoices.getValue() && iSpecReg.areSpaceConflictsAllowed());
 									iRequest.setLinkedConflictsAllowed(iAllChoices.getValue() && iSpecReg.areLinkedConflictsAllowed());
 									iRequest.setDeadlineConflictsAllowed(iAllChoices.getValue() && iSpecReg.areDeadlineConflictsAllowed());
-									iSectioningService.computeSuggestions(iRequest, iCurrent, iIndex, iFilter.getText(), iCallback);
+									RPC.execute(new ComputeSuggestionsRequest(iRequest, iCurrent, iIndex, iFilter.getText()), iCallback);
 								}
 					});			
 				}
@@ -652,7 +653,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 						iRequest.setSpaceConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.areSpaceConflictsAllowed());
 						iRequest.setLinkedConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.areLinkedConflictsAllowed());
 						iRequest.setDeadlineConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.areDeadlineConflictsAllowed());
-						iSectioningService.computeSuggestions(iRequest, iCurrent, iIndex, iFilter.getText(), iCallback);
+						RPC.execute(new ComputeSuggestionsRequest(iRequest, iCurrent, iIndex, iFilter.getText()), iCallback);
 					}
 				}
 			}
@@ -666,7 +667,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 				iRequest.setSpaceConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.areSpaceConflictsAllowed());
 				iRequest.setLinkedConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.areLinkedConflictsAllowed());
 				iRequest.setDeadlineConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.areDeadlineConflictsAllowed());
-				iSectioningService.computeSuggestions(iRequest, iCurrent, iIndex, iFilter.getText(), iCallback);
+				RPC.execute(new ComputeSuggestionsRequest(iRequest, iCurrent, iIndex, iFilter.getText()), iCallback);
 			}
 		});
 		
@@ -844,7 +845,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 		iRequest.setSpaceConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.isEnabled() && iSpecReg.areSpaceConflictsAllowed());
 		iRequest.setLinkedConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.isEnabled() && iSpecReg.areLinkedConflictsAllowed());
 		iRequest.setDeadlineConflictsAllowed(iAllChoices != null && iAllChoices.getValue() && iSpecReg.isEnabled() && iSpecReg.areDeadlineConflictsAllowed());
-		iSectioningService.computeSuggestions(request, rows, index, iFilter.getText(), iCallback);
+		RPC.execute(new ComputeSuggestionsRequest(request, rows, index, iFilter.getText()), iCallback);
 	}
 	
 	public void open(final CourseRequestInterface request, final ArrayList<ClassAssignmentInterface.ClassAssignment> rows, RequestedCourse course, boolean useGwtConfirmations, final boolean waitList, AsyncCallback<ClassAssignmentInterface> callback) {
@@ -878,10 +879,10 @@ public class SuggestionsBox extends UniTimeDialogBox {
 		request.setSpaceConflictsAllowed(false);
 		request.setLinkedConflictsAllowed(false);
 		request.setDeadlineConflictsAllowed(false);
-		iSectioningService.computeSuggestions(request, rows, -1, iFilter.getText(), new AsyncCallback<Collection<ClassAssignmentInterface>>() {
+		RPC.execute(new ComputeSuggestionsRequest(request, rows, -1, iFilter.getText()), new AsyncCallback<ComputeSuggestionsResponse>() {
 			@Override
-			public void onSuccess(Collection<ClassAssignmentInterface> result) {
-				if (result == null || result.isEmpty()) {
+			public void onSuccess(ComputeSuggestionsResponse result) {
+				if (result == null || result.getValue() == null || result.getValue().isEmpty()) {
 					LoadingWidget.getInstance().hide();
 					iCustomCallback.onFailure(new SectioningException(MESSAGES.suggestionsNoChoices(iSource)));
 					return;
@@ -889,7 +890,7 @@ public class SuggestionsBox extends UniTimeDialogBox {
 				boolean hasNoDropChange = false;
 				boolean hasAnyChange = false;
 				String message = null;
-				for (ClassAssignmentInterface a: result) {
+				for (ClassAssignmentInterface a: result.getValue()) {
 					boolean hasDropCourse = false;
 					for (CourseAssignment c: a.getCourseAssignments()) {
 						if (c.isTeachingAssignment() || c.isFreeTime()) continue;
@@ -934,14 +935,14 @@ public class SuggestionsBox extends UniTimeDialogBox {
 							request.setSpaceConflictsAllowed(iSpecReg.areSpaceConflictsAllowed());
 							request.setLinkedConflictsAllowed(iSpecReg.areLinkedConflictsAllowed());
 							request.setDeadlineConflictsAllowed(iSpecReg.areDeadlineConflictsAllowed());
-							iSectioningService.computeSuggestions(request, rows, -1, iFilter.getText(), new AsyncCallback<Collection<ClassAssignmentInterface>>() {
+							RPC.execute(new ComputeSuggestionsRequest(request, rows, -1, iFilter.getText()), new AsyncCallback<ComputeSuggestionsResponse>() {
 								@Override
-								public void onSuccess(Collection<ClassAssignmentInterface> result) {
-									if (result == null || result.isEmpty()) {
+								public void onSuccess(ComputeSuggestionsResponse result) {
+									if (result == null || result.getValue() == null || result.getValue().isEmpty()) {
 										LoadingWidget.getInstance().hide();
 										iCustomCallback.onFailure(new SectioningException(MESSAGES.suggestionsNoChoices(iSource)));
-									} else if (result.size() == 1) {
-										ClassAssignmentInterface a = result.iterator().next();
+									} else if (result.getValue().size() == 1) {
+										ClassAssignmentInterface a = result.getValue().iterator().next();
 										if (a.getCourseAssignments().isEmpty()) {
 											LoadingWidget.getInstance().hide();	
 											if (a.hasMessages())

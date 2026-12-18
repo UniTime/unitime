@@ -68,12 +68,47 @@ import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.ReservationInterface;
+import org.unitime.timetable.gwt.shared.ReservationServices.GetReservationsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.CanApproveRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.CanApproveResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeLogRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeLogResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeStatusRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeStatusResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeStudentGroupRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeStudentGroupResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.CheckStudentOverridesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.CheckStudentOverridesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindEnrollmentInfosRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindEnrollmentInfosResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindEnrollmentsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindEnrollmentsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindStudentInfosRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.FindStudentInfosResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogMessageRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogMessageResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogTextsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogTextsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetPropertiesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetReservationsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LookupStudentSectioningStatesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.MassCancelRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.MassCancelResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.RecheckCriticalCoursesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RecheckCriticalCoursesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ReleasePinsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ReleasePinsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ReloadStudentRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ReloadStudentResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.RequestStudentUpdateRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RequestStudentUpdateResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.SendEmailRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SendEmailResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ValidateStudentOverridesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ValidateStudentOverridesResponse;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.AdvisedInfoInterface;
-import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.Enrollment;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.EnrollmentInfo;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.Group;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.IdValue;
@@ -165,8 +200,6 @@ public class SectioningStatusPage extends Composite {
 	private static DateTimeFormat sTSF = DateTimeFormat.getFormat(CONSTANTS.timeStampFormat());
 	private static NumberFormat sNF = NumberFormat.getFormat(CONSTANTS.executionTimeFormat());
 	private static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
-
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
 
 	private SectioningStatusFilterBox iFilter;
 
@@ -572,10 +605,11 @@ public class SectioningStatusPage extends Composite {
 				else
 					LoadingWidget.getInstance().show(MESSAGES.loadingEnrollments(MESSAGES.clazz(event.getData().getSubject(), event.getData().getCourseNbr(), event.getData().getSubpart(), event.getData().getClazz())));
 				if (iOnline) {
-					iSectioningService.canApprove(id, new AsyncCallback<List<Long>>() {
+					RPC.execute(new CanApproveRequest(id), new AsyncCallback<CanApproveResponse>() {
 						@Override
-						public void onSuccess(final List<Long> courseIdsCanApprove) {
-							iSectioningService.findEnrollments(iOnline, iCourseFilter, iCourseFilterRequest, event.getData().getCourseId(), event.getData().getClazzId(), new AsyncCallback<List<Enrollment>>() {
+						public void onSuccess(final CanApproveResponse courseIdsCanApprove) {
+							RPC.execute(new FindEnrollmentsRequest(iOnline, iCourseFilter, iCourseFilterRequest, event.getData().getCourseId(), event.getData().getClazzId()),
+									new AsyncCallback<FindEnrollmentsResponse>() {
 								@Override
 								public void onFailure(Throwable caught) {
 									LoadingWidget.getInstance().hide();
@@ -586,12 +620,12 @@ public class SectioningStatusPage extends Composite {
 									ToolBox.checkAccess(caught);
 								}
 								@Override
-								public void onSuccess(List<Enrollment> result) {
+								public void onSuccess(FindEnrollmentsResponse result) {
 									LoadingWidget.getInstance().hide();
 									setLoading(false);
 									iEnrollmentTable.clear();
 									iEnrollmentTable.setId(id);
-									iEnrollmentTable.populate(result, courseIdsCanApprove);
+									iEnrollmentTable.populate(result.getValue(), courseIdsCanApprove.getValue());
 									if (event.getData().getConfigId() == null || event.getData().getConfigId() < 0l)
 										iEnrollmentDialog.setText(MESSAGES.titleEnrollments(MESSAGES.course(event.getData().getSubject(), event.getData().getCourseNbr())));
 									else
@@ -612,7 +646,8 @@ public class SectioningStatusPage extends Composite {
 						}
 					});					
 				} else {
-					iSectioningService.findEnrollments(iOnline, iCourseFilter, iCourseFilterRequest, event.getData().getCourseId(), event.getData().getClazzId(), new AsyncCallback<List<Enrollment>>() {
+					RPC.execute(new FindEnrollmentsRequest(iOnline, iCourseFilter, iCourseFilterRequest, event.getData().getCourseId(), event.getData().getClazzId()),
+							new AsyncCallback<FindEnrollmentsResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
@@ -623,12 +658,12 @@ public class SectioningStatusPage extends Composite {
 							ToolBox.checkAccess(caught);
 						}
 						@Override
-						public void onSuccess(List<Enrollment> result) {
+						public void onSuccess(FindEnrollmentsResponse result) {
 							LoadingWidget.getInstance().hide();
 							setLoading(false);
 							iEnrollmentTable.clear();
 							iEnrollmentTable.setId(id);
-							iEnrollmentTable.populate(result, null);
+							iEnrollmentTable.populate(result.getValue(), null);
 							if (event.getData().getConfigId() == null || event.getData().getConfigId() < 0l)
 								iEnrollmentDialog.setText(MESSAGES.titleEnrollments(MESSAGES.course(event.getData().getSubject(), event.getData().getCourseNbr())));
 							else
@@ -668,11 +703,11 @@ public class SectioningStatusPage extends Composite {
 			public void onMouseClick(final TableEvent<SectioningAction> event) {
 				if (event.getData() != null) {
 					LoadingWidget.getInstance().show(MESSAGES.loadingChangeLogMessage());
-					iSectioningService.getChangeLogMessage(event.getData().getLogId(), new AsyncCallback<String>() {
+					RPC.execute(new GetChangeLogMessageRequest(event.getData().getLogId()), new AsyncCallback<GetChangeLogMessageResponse>() {
 						@Override
-						public void onSuccess(String message) {
+						public void onSuccess(GetChangeLogMessageResponse message) {
 							LoadingWidget.getInstance().hide();
-							final HTML widget = new HTML(message);
+							final HTML widget = new HTML(message.getValue());
 							final ScrollPanel scroll = new ScrollPanel(widget);
 							scroll.setHeight(((int)(0.8 * Window.getClientHeight())) + "px");
 							scroll.setStyleName("unitime-ScrollPanel");
@@ -762,7 +797,8 @@ public class SectioningStatusPage extends Composite {
 			}
 		});
 		
-		iSectioningService.getProperties(null, new AsyncCallback<SectioningProperties>() {
+		
+		RPC.execute(new GetPropertiesRequest(null), new AsyncCallback<SectioningProperties>() {
 			@Override
 			public void onSuccess(SectioningProperties result) {
 				iProperties = result;
@@ -780,7 +816,7 @@ public class SectioningStatusPage extends Composite {
 			}
 		});
 		
-		iSectioningService.lookupStudentSectioningStates(new AsyncCallback<StudentStatusInfos>() {
+		RPC.execute(new LookupStudentSectioningStatesRequest(), new AsyncCallback<StudentStatusInfos>() {
 
 			@Override
 			public void onFailure(Throwable caught) {
@@ -953,7 +989,7 @@ public class SectioningStatusPage extends Composite {
 		setLoading(true);
 		iError.setVisible(false);
 		if (iTabIndex == 0) {
-			iSectioningService.findEnrollmentInfos(iOnline, iCourseFilter, iCourseFilterRequest, null, new AsyncCallback<List<EnrollmentInfo>>() {
+			RPC.execute(new FindEnrollmentInfosRequest(iOnline, iCourseFilter, iCourseFilterRequest, null), new AsyncCallback<FindEnrollmentInfosResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					LoadingWidget.getInstance().hide();
@@ -965,13 +1001,13 @@ public class SectioningStatusPage extends Composite {
 				}
 
 				@Override
-				public void onSuccess(List<EnrollmentInfo> result) {
-					if (result.isEmpty()) {
+				public void onSuccess(FindEnrollmentInfosResponse result) {
+					if (result.getValue().isEmpty()) {
 						iError.setHTML(MESSAGES.exceptionNoMatchingResultsFound(iCourseFilter));
 						iError.setVisible(true);
 						iTabBar.setVisible(false); iTabContent.setVisible(false);
 					} else {
-						populateCourseTable(result);
+						populateCourseTable(result.getValue());
 						iTabBar.setVisible(true); iTabContent.setVisible(true);
 					}
 					setLoading(false);
@@ -980,7 +1016,7 @@ public class SectioningStatusPage extends Composite {
 			});
 		} else if (iTabIndex == 1) {
 			if (iOnline) {
-				iSectioningService.findStudentInfos(iOnline, iCourseFilter, iCourseFilterRequest, new AsyncCallback<List<StudentInfo>>() {
+				RPC.execute(new FindStudentInfosRequest(iOnline, iCourseFilter, iCourseFilterRequest), new AsyncCallback<FindStudentInfosResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						LoadingWidget.getInstance().hide();
@@ -992,13 +1028,13 @@ public class SectioningStatusPage extends Composite {
 					}
 
 					@Override
-					public void onSuccess(List<StudentInfo> result) {
-						if (result.isEmpty()) {
+					public void onSuccess(FindStudentInfosResponse result) {
+						if (result.getValue().isEmpty()) {
 							iError.setHTML(MESSAGES.exceptionNoMatchingResultsFound(iCourseFilter));
 							iError.setVisible(true);
 							iTabBar.setVisible(false); iTabContent.setVisible(false);
 						} else {
-							populateStudentTable(result);
+							populateStudentTable(result.getValue());
 							iTabBar.setVisible(true); iTabContent.setVisible(true);
 						}
 						setLoading(false);
@@ -1006,7 +1042,7 @@ public class SectioningStatusPage extends Composite {
 					}
 				});			
 			} else {
-				iSectioningService.findStudentInfos(iOnline, iCourseFilter, iCourseFilterRequest, new AsyncCallback<List<StudentInfo>>() {
+				RPC.execute(new FindStudentInfosRequest(iOnline, iCourseFilter, iCourseFilterRequest), new AsyncCallback<FindStudentInfosResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						LoadingWidget.getInstance().hide();
@@ -1018,13 +1054,13 @@ public class SectioningStatusPage extends Composite {
 					}
 
 					@Override
-					public void onSuccess(List<StudentInfo> result) {
-						if (result.isEmpty()) {
+					public void onSuccess(FindStudentInfosResponse result) {
+						if (result.getValue().isEmpty()) {
 							iError.setHTML(MESSAGES.exceptionNoMatchingResultsFound(iCourseFilter));
 							iError.setVisible(true);
 							iTabBar.setVisible(false); iTabContent.setVisible(false);
 						} else {
-							populateStudentTable(result);
+							populateStudentTable(result.getValue());
 							iTabBar.setVisible(true); iTabContent.setVisible(true);
 						}
 						setLoading(false);
@@ -1033,7 +1069,7 @@ public class SectioningStatusPage extends Composite {
 				});
 			}
 		} else if (iOnline) {
-			iSectioningService.changeLog(iCourseFilter, new AsyncCallback<List<SectioningAction>>() {
+			RPC.execute(new ChangeLogRequest(iCourseFilter), new AsyncCallback<ChangeLogResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					LoadingWidget.getInstance().hide();
@@ -1045,8 +1081,8 @@ public class SectioningStatusPage extends Composite {
 				}
 
 				@Override
-				public void onSuccess(final List<SectioningAction> result) {
-					populateChangeLog(result);
+				public void onSuccess(final ChangeLogResponse result) {
+					populateChangeLog(result.getValue());
 					iTabBar.setVisible(true); iTabContent.setVisible(true);
 					setLoading(false);
 					LoadingWidget.getInstance().hide();
@@ -1119,7 +1155,7 @@ public class SectioningStatusPage extends Composite {
 								iError.setVisible(false);
 								showDetails.setImage(RESOURCES.treeOpen());
 								showDetails.setAltText(ARIA.iconTreeOpened());
-								iSectioningService.findEnrollmentInfos(iOnline, iCourseFilter, iCourseFilterRequest, e.getCourseId(), new AsyncCallback<List<EnrollmentInfo>>() {
+								RPC.execute(new FindEnrollmentInfosRequest(iOnline, iCourseFilter, iCourseFilterRequest, e.getCourseId()), new AsyncCallback<FindEnrollmentInfosResponse>() {
 									@Override
 									public void onFailure(Throwable caught) {
 										setLoading(false);
@@ -1129,12 +1165,12 @@ public class SectioningStatusPage extends Composite {
 									}
 
 									@Override
-									public void onSuccess(List<EnrollmentInfo> result) {
-										iClassInfos.put(e.getCourseId(), result);
+									public void onSuccess(FindEnrollmentInfosResponse result) {
+										iClassInfos.put(e.getCourseId(), result.getValue());
 										iSelectedCourseIds.add(e.getCourseId());
 										setLoading(false);
 										int r = row + 1;
-										for (EnrollmentInfo e: result) {
+										for (EnrollmentInfo e: result.getValue()) {
 											iCourseTable.insertRow(r);
 											iCourseTable.setRow(r, e, line(e));
 											if (e.getConfigId() == -1l)
@@ -1486,8 +1522,9 @@ public class SectioningStatusPage extends Composite {
 									}
 									
 									LoadingWidget.getInstance().show(MESSAGES.massCanceling());
-									iSectioningService.massCancel(studentIds, iStudentStatusDialog.getStatus(),
-											iStudentStatusDialog.getSubject(), iStudentStatusDialog.getMessage(), iStudentStatusDialog.getCC(), new AsyncCallback<Boolean>() {
+									RPC.execute(new MassCancelRequest(studentIds, iStudentStatusDialog.getStatus(),
+											iStudentStatusDialog.getSubject(), iStudentStatusDialog.getMessage(), iStudentStatusDialog.getCC()),
+											new AsyncCallback<MassCancelResponse>() {
 
 										@Override
 										public void onFailure(Throwable caught) {
@@ -1505,7 +1542,7 @@ public class SectioningStatusPage extends Composite {
 										}
 
 										@Override
-										public void onSuccess(Boolean result) {
+										public void onSuccess(MassCancelResponse result) {
 											LoadingWidget.getInstance().hide();
 											loadData();
 										}
@@ -1533,7 +1570,7 @@ public class SectioningStatusPage extends Composite {
 				public void execute() {
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 					LoadingWidget.getInstance().show(MESSAGES.reloadingStudent());
-					iSectioningService.reloadStudent(studentIds, new AsyncCallback<Boolean>() {
+					RPC.execute(new ReloadStudentRequest(studentIds), new AsyncCallback<ReloadStudentResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
@@ -1541,7 +1578,7 @@ public class SectioningStatusPage extends Composite {
 						}
 
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(ReloadStudentResponse result) {
 							LoadingWidget.getInstance().hide();
 							UniTimeNotifications.info(MESSAGES.reloadStudentSuccess());
 						}
@@ -1565,7 +1602,7 @@ public class SectioningStatusPage extends Composite {
 				public void execute() {
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 					LoadingWidget.getInstance().show(MESSAGES.requestingStudentUpdate());
-					iSectioningService.requestStudentUpdate(studentIds, new AsyncCallback<Boolean>() {
+					RPC.execute(new RequestStudentUpdateRequest(studentIds), new AsyncCallback<RequestStudentUpdateResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
@@ -1573,7 +1610,7 @@ public class SectioningStatusPage extends Composite {
 						}
 
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(RequestStudentUpdateResponse result) {
 							LoadingWidget.getInstance().hide();
 							UniTimeNotifications.info(MESSAGES.requestStudentUpdateSuccess());
 						}
@@ -1597,7 +1634,7 @@ public class SectioningStatusPage extends Composite {
 				public void execute() {
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 					LoadingWidget.getInstance().show(MESSAGES.checkingOverrideStatus());
-					iSectioningService.checkStudentOverrides(studentIds, new AsyncCallback<Boolean>() {
+					RPC.execute(new CheckStudentOverridesRequest(studentIds), new AsyncCallback<CheckStudentOverridesResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
@@ -1605,7 +1642,7 @@ public class SectioningStatusPage extends Composite {
 						}
 
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(CheckStudentOverridesResponse result) {
 							LoadingWidget.getInstance().hide();
 							UniTimeNotifications.info(MESSAGES.checkStudentOverridesSuccess());
 							loadData();
@@ -1630,7 +1667,7 @@ public class SectioningStatusPage extends Composite {
 				public void execute() {
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 					LoadingWidget.getInstance().show(MESSAGES.validatingStudentOverrides());
-					iSectioningService.validateStudentOverrides(studentIds, new AsyncCallback<Boolean>() {
+					RPC.execute(new ValidateStudentOverridesRequest(studentIds), new AsyncCallback<ValidateStudentOverridesResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
@@ -1638,7 +1675,7 @@ public class SectioningStatusPage extends Composite {
 						}
 
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(ValidateStudentOverridesResponse result) {
 							LoadingWidget.getInstance().hide();
 							UniTimeNotifications.info(MESSAGES.validateStudentOverridesSuccess());
 							loadData();
@@ -1663,7 +1700,7 @@ public class SectioningStatusPage extends Composite {
 				public void execute() {
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 					LoadingWidget.getInstance().show(MESSAGES.recheckingCriticalCourses());
-					iSectioningService.recheckCriticalCourses(studentIds, new AsyncCallback<Boolean>() {
+					RPC.execute(new RecheckCriticalCoursesRequest(studentIds), new AsyncCallback<RecheckCriticalCoursesResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
@@ -1671,7 +1708,7 @@ public class SectioningStatusPage extends Composite {
 						}
 
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(RecheckCriticalCoursesResponse result) {
 							LoadingWidget.getInstance().hide();
 							UniTimeNotifications.info(MESSAGES.recheckCriticalCoursesSuccess());
 							loadData();
@@ -1714,7 +1751,7 @@ public class SectioningStatusPage extends Composite {
 						private void changeStatus() {
 							List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 							LoadingWidget.getInstance().show(MESSAGES.changingStatusTo(info.getLabel()));
-							iSectioningService.changeStatus(studentIds, null, info.getReference(), new AsyncCallback<Set<Long>>() {
+							RPC.execute(new ChangeStatusRequest(studentIds, null, info.getReference()), new AsyncCallback<ChangeStatusResponse>() {
 
 								@Override
 								public void onFailure(Throwable caught) {
@@ -1723,20 +1760,20 @@ public class SectioningStatusPage extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Set<Long> result) {
+								public void onSuccess(ChangeStatusResponse result) {
 									for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 										StudentInfo i = iStudentTable.getData(row);
 										if (i != null && i.getStudent() != null) {
-											if (result != null && result.contains(i.getStudent().getId())) {
+											if (result != null && result.getValue() != null && result.getValue().contains(i.getStudent().getId())) {
 												i.setStatus(info);
 												((HTML)iStudentTable.getWidget(row, iStatusColumn)).setHTML(info.getReference());
 											}
 										}
 									}
-									if (result == null || result.isEmpty())
+									if (result == null || result.getValue() == null || result.getValue().isEmpty())
 										UniTimeNotifications.warn(MESSAGES.warnStudentStatusNotChanged());
 									else
-										UniTimeNotifications.info(MESSAGES.infoStudentStatusChanged(result.size(), info.getLabel()));
+										UniTimeNotifications.info(MESSAGES.infoStudentStatusChanged(result.getValue().size(), info.getLabel()));
 									LoadingWidget.getInstance().hide();
 								}
 							});
@@ -1790,8 +1827,7 @@ public class SectioningStatusPage extends Composite {
 							if ("-".equals(statusRef)) return;
 							List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 							LoadingWidget.getInstance().show(MESSAGES.changingStatusTo(statusRef));
-							iSectioningService.changeStatus(studentIds, null, statusRef, new AsyncCallback<Set<Long>>() {
-
+							RPC.execute(new ChangeStatusRequest(studentIds, null, statusRef), new AsyncCallback<ChangeStatusResponse>() {
 								@Override
 								public void onFailure(Throwable caught) {
 									LoadingWidget.getInstance().hide();
@@ -1799,21 +1835,21 @@ public class SectioningStatusPage extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Set<Long> result) {
+								public void onSuccess(ChangeStatusResponse result) {
 									for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 										StudentInfo i = iStudentTable.getData(row);
 										if (i != null && i.getStudent() != null) {
-											if (result != null && result.contains(i.getStudent().getId())) {
+											if (result != null && result.getValue() != null && result.getValue().contains(i.getStudent().getId())) {
 												i.setStatus(iStudentStatusDialog.getStudentStatusInfo(statusRef));
 												((HTML)iStudentTable.getWidget(row, iStatusColumn)).setHTML(statusRef);
 											}
 										}
 									}
 									LoadingWidget.getInstance().hide();
-									if (result == null || result.isEmpty())
+									if (result == null || result.getValue() == null || result.getValue().isEmpty())
 										UniTimeNotifications.warn(MESSAGES.warnStudentStatusNotChanged());
 									else
-										UniTimeNotifications.info(MESSAGES.infoStudentStatusChanged(result.size(), statusLabel));
+										UniTimeNotifications.info(MESSAGES.infoStudentStatusChanged(result.getValue().size(), statusLabel));
 								}
 							});
 							
@@ -1845,8 +1881,7 @@ public class SectioningStatusPage extends Composite {
 							final String statusLabel = iStudentStatusDialog.getStatusLabel();
 							final String note = iStudentStatusDialog.getNote();
 							final StudentStatusInfo status = iStudentStatusDialog.getStudentStatusInfo(statusRef);
-							iSectioningService.changeStatus(studentIds, note, statusRef, new AsyncCallback<Set<Long>>() {
-								
+							RPC.execute(new ChangeStatusRequest(studentIds, note, statusRef), new AsyncCallback<ChangeStatusResponse>() {
 								@Override
 								public void onFailure(Throwable caught) {
 									LoadingWidget.getInstance().hide();
@@ -1854,11 +1889,11 @@ public class SectioningStatusPage extends Composite {
 								}
 
 								@Override
-								public void onSuccess(Set<Long> result) {
+								public void onSuccess(ChangeStatusResponse result) {
 									for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 										StudentInfo i = iStudentTable.getData(row);
 										if (i != null && i.getStudent() != null) {
-											if (result != null && result.contains(i.getStudent().getId())) {
+											if (result != null && result.getValue() != null && result.getValue().contains(i.getStudent().getId())) {
 												if (!"-".equals(statusRef)) {
 													i.setStatus(status);
 													((HTML)iStudentTable.getWidget(row, iStatusColumn)).setHTML(statusRef);
@@ -1872,12 +1907,12 @@ public class SectioningStatusPage extends Composite {
 										}
 									}
 									LoadingWidget.getInstance().hide();
-									if (result == null || result.isEmpty())
+									if (result == null || result.getValue() == null || result.getValue().isEmpty())
 										UniTimeNotifications.warn(MESSAGES.warnStudentStatusNotChanged());
 									else if ("-".equals(statusRef))
-										UniTimeNotifications.info(MESSAGES.infoStudentNoteChanged(result.size()));
+										UniTimeNotifications.info(MESSAGES.infoStudentNoteChanged(result.getValue().size()));
 									else
-										UniTimeNotifications.info(MESSAGES.infoStudentStatusChanged(result.size(), statusLabel));
+										UniTimeNotifications.info(MESSAGES.infoStudentStatusChanged(result.getValue().size(), statusLabel));
 								}
 							});
 						}
@@ -1933,14 +1968,14 @@ public class SectioningStatusPage extends Composite {
 				protected void releasePins() {
 					LoadingWidget.getInstance().show(MESSAGES.releasingStudentPins());
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
-					iSectioningService.releasePins(studentIds, true, new AsyncCallback<Map<Long,String>>() {
+					RPC.execute(new ReleasePinsRequest(studentIds, true), new AsyncCallback<ReleasePinsResponse>() {
 						
 						@Override
-						public void onSuccess(Map<Long, String> result) {
+						public void onSuccess(ReleasePinsResponse result) {
 							if (iStudentInfos != null)
 								for (StudentInfo info: iStudentInfos) {
 									if (info == null || info.getStudent() == null) continue;
-									String pin = result.get(info.getStudent().getId());
+									String pin = result.getValue().get(info.getStudent().getId());
 									if (pin != null) {
 										info.setPin(pin);
 										info.setPinReleased(true);
@@ -1950,7 +1985,7 @@ public class SectioningStatusPage extends Composite {
 								for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 									StudentInfo i = iStudentTable.getData(row);
 									if (i != null && i.getStudent() != null) {
-										String pin = result.get(i.getStudent().getId());
+										String pin = result.getValue().get(i.getStudent().getId());
 										if (pin != null)
 											((Label)iStudentTable.getWidget(row, iPinColumn)).setText(pin);
 									}
@@ -2018,14 +2053,14 @@ public class SectioningStatusPage extends Composite {
 				protected void suppressPins() {
 					LoadingWidget.getInstance().show(MESSAGES.supressingStudentPins());
 					List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
-					iSectioningService.releasePins(studentIds, false, new AsyncCallback<Map<Long,String>>() {
+					RPC.execute(new ReleasePinsRequest(studentIds, false), new AsyncCallback<ReleasePinsResponse>() {
 						
 						@Override
-						public void onSuccess(Map<Long, String> result) {
+						public void onSuccess(ReleasePinsResponse result) {
 							if (iStudentInfos != null)
 								for (StudentInfo info: iStudentInfos) {
 									if (info == null || info.getStudent() == null) continue;
-									String pin = result.get(info.getStudent().getId());
+									String pin = result.getValue().get(info.getStudent().getId());
 									if (pin != null) {
 										info.setPin(pin);
 										info.setPinReleased(false);
@@ -2035,7 +2070,7 @@ public class SectioningStatusPage extends Composite {
 								for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 									StudentInfo i = iStudentTable.getData(row);
 									if (i != null && i.getStudent() != null) {
-										String pin = result.get(i.getStudent().getId());
+										String pin = result.getValue().get(i.getStudent().getId());
 										if (pin != null)
 											((Label)iStudentTable.getWidget(row, iPinColumn)).setText("");
 									}
@@ -2096,7 +2131,7 @@ public class SectioningStatusPage extends Composite {
 								popup.hide();
 								List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 								LoadingWidget.getInstance().show(MESSAGES.pleaseWait());
-								iSectioningService.changeStudentGroup(studentIds, g.getUniqueId(), false, new AsyncCallback<Boolean>() {
+								RPC.execute(new ChangeStudentGroupRequest(studentIds, g.getUniqueId(), false), new AsyncCallback<ChangeStudentGroupResponse>() {
 									@Override
 									public void onFailure(Throwable caught) {
 										LoadingWidget.getInstance().hide();
@@ -2104,7 +2139,7 @@ public class SectioningStatusPage extends Composite {
 									}
 
 									@Override
-									public void onSuccess(Boolean result) {
+									public void onSuccess(ChangeStudentGroupResponse result) {
 										for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 											StudentInfo i = iStudentTable.getData(row);
 											if (i != null && i.getStudent() != null) {
@@ -2181,7 +2216,7 @@ public class SectioningStatusPage extends Composite {
 								popup.hide();
 								List<Long> studentIds = new ArrayList<Long>(iSelectedStudentIds);
 								LoadingWidget.getInstance().show(MESSAGES.pleaseWait());
-								iSectioningService.changeStudentGroup(studentIds, g.getUniqueId(), true, new AsyncCallback<Boolean>() {
+								RPC.execute(new ChangeStudentGroupRequest(studentIds, g.getUniqueId(), true), new AsyncCallback<ChangeStudentGroupResponse>() {
 									@Override
 									public void onFailure(Throwable caught) {
 										LoadingWidget.getInstance().hide();
@@ -2189,7 +2224,7 @@ public class SectioningStatusPage extends Composite {
 									}
 
 									@Override
-									public void onSuccess(Boolean result) {
+									public void onSuccess(ChangeStudentGroupResponse result) {
 										for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 											StudentInfo i = iStudentTable.getData(row);
 											if (i != null && i.getStudent() != null) {
@@ -2845,10 +2880,10 @@ public class SectioningStatusPage extends Composite {
 		iNext.setEnabled(iMaxTableLines > 0 && iSectioningActionsFirstLine + iMaxTableLines < iSectioningActions.size());
 		
 		if (!id2message.isEmpty()) {
-			iSectioningService.getChangeLogTexts(new ArrayList<Long>(id2message.keySet()), new AsyncCallback<Map<Long,String>>() {
+			RPC.execute(new GetChangeLogTextsRequest(new ArrayList<Long>(id2message.keySet())), new AsyncCallback<GetChangeLogTextsResponse>() {
 				@Override
-				public void onSuccess(Map<Long, String> result) {
-					for (Map.Entry<Long, String> e: result.entrySet()) {
+				public void onSuccess(GetChangeLogTextsResponse result) {
+					for (Map.Entry<Long, String> e: result.getValue().entrySet()) {
 						HTML html = id2message.get(e.getKey());
 						if (html != null) html.setHTML(e.getValue());
 					}
@@ -3365,15 +3400,15 @@ public class SectioningStatusPage extends Composite {
 					@Override
 					public void onMouseOver(MouseOverEvent event) {
 						iMouseOver = true;
-						iSectioningService.getReservations(iOnline, e.getOfferingId(), new AsyncCallback<List<ReservationInterface>>() {
+						RPC.execute(new GetReservationsRequest(iOnline, e.getOfferingId()), new AsyncCallback<GetReservationsResponse>() {
 							@Override
 							public void onFailure(Throwable caught) {
 							}
 
 							@Override
-							public void onSuccess(List<ReservationInterface> result) {
-								if (result != null)
-									for (Iterator<ReservationInterface> i = result.iterator(); i.hasNext(); ) {
+							public void onSuccess(GetReservationsResponse result) {
+								if (result != null && result.getValue() != null)
+									for (Iterator<ReservationInterface> i = result.getValue().iterator(); i.hasNext(); ) {
 										ReservationInterface r = i.next();
 										if (r instanceof ReservationInterface.OverrideReservation && !r.isAllowOverlaps() && !r.isMustBeUsed() && !r.isOverLimit()) {
 											i.remove();
@@ -3392,9 +3427,9 @@ public class SectioningStatusPage extends Composite {
 											if (!match) i.remove();
 										}
 									}
-								if (result != null && !result.isEmpty() && iMouseOver) {
+								if (result != null && result.getValue() != null && !result.getValue().isEmpty() && iMouseOver) {
 									ReservationTable rt = new ReservationTable(false, false);
-									rt.populate(result, 5);
+									rt.populate(result.getValue(), 5);
 									rt.getTable().setColumnVisible(ReservationColumn.LAST_LIKE.ordinal(), false);
 									rt.getTable().setColumnVisible(ReservationColumn.PROJECTED_BY_RULE.ordinal(), false);
 									rt.getTable().setColumnVisible(ReservationColumn.EXPIRATION_DATE.ordinal(), iOnline);
@@ -3962,7 +3997,8 @@ public class SectioningStatusPage extends Composite {
 	private void sendEmail(final Iterator<Long> studentIds, final String subject, final String message, final String cc, final int fails, final boolean courseRequests, final boolean classSchedule, final boolean advisorRequests, final Boolean toggle) {
 		if (!studentIds.hasNext()) return;
 		final Long studentId = studentIds.next();
-		iSectioningService.sendEmail(null, studentId, subject, message, cc, courseRequests, classSchedule, advisorRequests, toggle, "user-dashboard", new AsyncCallback<Boolean>() {
+		RPC.execute(new SendEmailRequest(null, studentId, subject, message, cc, courseRequests, classSchedule, advisorRequests, toggle, "user-dashboard"),
+				new AsyncCallback<SendEmailResponse>() {
 
 			@Override
 			public void onFailure(Throwable caught) {
@@ -3993,11 +4029,11 @@ public class SectioningStatusPage extends Composite {
 			}
 
 			@Override
-			public void onSuccess(Boolean result) {
+			public void onSuccess(SendEmailResponse result) {
 				for (int row = 0; row < iStudentTable.getRowCount(); row++) {
 					StudentInfo i = iStudentTable.getData(row);
 					if (i != null && i.getStudent() != null && studentId.equals(i.getStudent().getId())) {
-						if (result) {
+						if (result != null && result.getValue()) {
 							i.setEmailDate(new Date());
 							iStudentTable.setWidget(row, iStudentTable.getCellCount(row) - 1, new HTML(sDF.format(i.getEmailDate()), false));
 						} else {

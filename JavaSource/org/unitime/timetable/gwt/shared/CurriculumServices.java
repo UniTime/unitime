@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.unitime.timetable.gwt.command.client.GwtRpcRequest;
-import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
+import org.unitime.timetable.gwt.command.client.GwtRpcResp;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicAreaInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.AcademicClassificationInterface;
 import org.unitime.timetable.gwt.shared.CurriculumInterface.MajorInterface;
@@ -40,13 +40,7 @@ public class CurriculumServices {
 		public void setFilter(CurriculumInterface.CurriculumFilterRpcRequest filter) { iFilter = filter; }
 	}
 
-	public static class FindCurriculaResponse implements GwtRpcResponse {
-		TreeSet<CurriculumInterface> iValue;
-		public FindCurriculaResponse() {}
-		public FindCurriculaResponse(TreeSet<CurriculumInterface> value) { iValue = value; }
-		public TreeSet<CurriculumInterface> getValue() { return iValue; }
-		public void setValue(TreeSet<CurriculumInterface> value) { iValue = value; }
-	}
+	public static class FindCurriculaResponse extends GwtRpcResp<TreeSet<CurriculumInterface>> {}
 
 
 	public static class LoadClassificationsRequest implements GwtRpcRequest<LoadClassificationsResponse> {
@@ -57,13 +51,7 @@ public class CurriculumServices {
 		public void setCurriculumIds(List<Long> curriculumIds) { iCurriculumIds = curriculumIds; }
 	}
 
-	public static class LoadClassificationsResponse implements GwtRpcResponse {
-		List<CurriculumInterface.CurriculumClassificationInterface> iValue;
-		public LoadClassificationsResponse() {}
-		public LoadClassificationsResponse(List<CurriculumInterface.CurriculumClassificationInterface> value) { iValue = value; }
-		public List<CurriculumInterface.CurriculumClassificationInterface> getValue() { return iValue; }
-		public void setValue(List<CurriculumInterface.CurriculumClassificationInterface> value) { iValue = value; }
-	}
+	public static class LoadClassificationsResponse extends GwtRpcResp<List<CurriculumInterface.CurriculumClassificationInterface>> {}
 
 
 	public static class ComputeEnrollmentsAndLastLikesRequest implements GwtRpcRequest<ComputeEnrollmentsAndLastLikesResponse> {
@@ -80,49 +68,25 @@ public class CurriculumServices {
 		public void setMultipleMajors(boolean multipleMajors) { iMultipleMajors = multipleMajors; }
 	}
 
-	public static class ComputeEnrollmentsAndLastLikesResponse implements GwtRpcResponse {
-		HashMap<String, CurriculumInterface.CurriculumStudentsInterface[]> iValue;
-		public ComputeEnrollmentsAndLastLikesResponse() {}
-		public ComputeEnrollmentsAndLastLikesResponse(HashMap<String, CurriculumInterface.CurriculumStudentsInterface[]> value) { iValue = value; }
-		public HashMap<String, CurriculumInterface.CurriculumStudentsInterface[]> getValue() { return iValue; }
-		public void setValue(HashMap<String, CurriculumInterface.CurriculumStudentsInterface[]> value) { iValue = value; }
-	}
+	public static class ComputeEnrollmentsAndLastLikesResponse extends GwtRpcResp<HashMap<String, CurriculumInterface.CurriculumStudentsInterface[]>> {}
 
 	public static class LoadAcademicAreasRequest implements GwtRpcRequest<LoadAcademicAreasResponse> {
 		public LoadAcademicAreasRequest() {}
 	}
 
-	public static class LoadAcademicAreasResponse implements GwtRpcResponse {
-		TreeSet<CurriculumInterface.AcademicAreaInterface> iValue;
-		public LoadAcademicAreasResponse() {}
-		public LoadAcademicAreasResponse(TreeSet<CurriculumInterface.AcademicAreaInterface> value) { iValue = value; }
-		public TreeSet<CurriculumInterface.AcademicAreaInterface> getValue() { return iValue; }
-		public void setValue(TreeSet<CurriculumInterface.AcademicAreaInterface> value) { iValue = value; }
-	}
+	public static class LoadAcademicAreasResponse extends GwtRpcResp<TreeSet<CurriculumInterface.AcademicAreaInterface>> {}
 
 	public static class LoadAcademicClassificationsRequest implements GwtRpcRequest<LoadAcademicClassificationsResponse> {
 		public LoadAcademicClassificationsRequest() {}
 	}
 
-	public static class LoadAcademicClassificationsResponse implements GwtRpcResponse {
-		TreeSet<CurriculumInterface.AcademicClassificationInterface> iValue;
-		public LoadAcademicClassificationsResponse() {}
-		public LoadAcademicClassificationsResponse(TreeSet<CurriculumInterface.AcademicClassificationInterface> value) { iValue = value; }
-		public TreeSet<CurriculumInterface.AcademicClassificationInterface> getValue() { return iValue; }
-		public void setValue(TreeSet<CurriculumInterface.AcademicClassificationInterface> value) { iValue = value; }
-	}
+	public static class LoadAcademicClassificationsResponse extends GwtRpcResp<TreeSet<CurriculumInterface.AcademicClassificationInterface>> {}
 
 	public static class LoadDepartmentsRequest implements GwtRpcRequest<LoadDepartmentsResponse> {
 		public LoadDepartmentsRequest() {}
 	}
 
-	public static class LoadDepartmentsResponse implements GwtRpcResponse {
-		TreeSet<CurriculumInterface.DepartmentInterface> iValue;
-		public LoadDepartmentsResponse() {}
-		public LoadDepartmentsResponse(TreeSet<CurriculumInterface.DepartmentInterface> value) { iValue = value; }
-		public TreeSet<CurriculumInterface.DepartmentInterface> getValue() { return iValue; }
-		public void setValue(TreeSet<CurriculumInterface.DepartmentInterface> value) { iValue = value; }
-	}
+	public static class LoadDepartmentsResponse extends GwtRpcResp<TreeSet<CurriculumInterface.DepartmentInterface>> {}
 
 	public static class LoadMajorsRequest implements GwtRpcRequest<LoadMajorsResponse> {
 		Long iCurriculumId;
@@ -138,25 +102,13 @@ public class CurriculumServices {
 		public void setMultipleMajors(boolean multipleMajors) { iMultipleMajors = multipleMajors; }
 	}
 
-	public static class LoadMajorsResponse implements GwtRpcResponse {
-		TreeSet<CurriculumInterface.MajorInterface> iValue;
-		public LoadMajorsResponse() {}
-		public LoadMajorsResponse(TreeSet<CurriculumInterface.MajorInterface> value) { iValue = value; }
-		public TreeSet<CurriculumInterface.MajorInterface> getValue() { return iValue; }
-		public void setValue(TreeSet<CurriculumInterface.MajorInterface> value) { iValue = value; }
-	}
+	public static class LoadMajorsResponse extends GwtRpcResp<TreeSet<CurriculumInterface.MajorInterface>> {}
 
 	public static class LastCurriculaFilterRequest implements GwtRpcRequest<LastCurriculaFilterResponse> {
 		public LastCurriculaFilterRequest() {}
 	}
 
-	public static class LastCurriculaFilterResponse implements GwtRpcResponse {
-		String iValue;
-		public LastCurriculaFilterResponse() {}
-		public LastCurriculaFilterResponse(String value) { iValue = value; }
-		public String getValue() { return iValue; }
-		public void setValue(String value) { iValue = value; }
-	}
+	public static class LastCurriculaFilterResponse extends GwtRpcResp<String> {}
 
 	public static class LoadCurriculumRequest implements GwtRpcRequest<LoadCurriculumResponse> {
 		Long iCurriculumId;
@@ -166,13 +118,7 @@ public class CurriculumServices {
 		public void setCurriculumId(Long curriculumId) { iCurriculumId = curriculumId; }
 	}
 
-	public static class LoadCurriculumResponse implements GwtRpcResponse {
-		CurriculumInterface iValue;
-		public LoadCurriculumResponse() {}
-		public LoadCurriculumResponse(CurriculumInterface value) { iValue = value; }
-		public CurriculumInterface getValue() { return iValue; }
-		public void setValue(CurriculumInterface value) { iValue = value; }
-	}
+	public static class LoadCurriculumResponse extends GwtRpcResp<CurriculumInterface> {}
 
 
 	public static class SaveCurriculumRequest implements GwtRpcRequest<SaveCurriculumResponse> {
@@ -183,13 +129,7 @@ public class CurriculumServices {
 		public void setCurriculum(CurriculumInterface curriculum) { iCurriculum = curriculum; }
 	}
 
-	public static class SaveCurriculumResponse implements GwtRpcResponse {
-		Long iValue;
-		public SaveCurriculumResponse() {}
-		public SaveCurriculumResponse(Long value) { iValue = value; }
-		public Long getValue() { return iValue; }
-		public void setValue(Long value) { iValue = value; }
-	}
+	public static class SaveCurriculumResponse extends GwtRpcResp<Long> {}
 
 
 	public static class DeleteCurriculumRequest implements GwtRpcRequest<DeleteCurriculumResponse> {
@@ -200,13 +140,7 @@ public class CurriculumServices {
 		public void setCurriculumId(Long curriculumId) { iCurriculumId = curriculumId; }
 	}
 
-	public static class DeleteCurriculumResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public DeleteCurriculumResponse() {}
-		public DeleteCurriculumResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class DeleteCurriculumResponse extends GwtRpcResp<Boolean> {}
 
 
 	public static class DeleteCurriculaRequest implements GwtRpcRequest<DeleteCurriculaResponse> {
@@ -217,13 +151,7 @@ public class CurriculumServices {
 		public void setCurriculumIds(Set<Long> curriculumIds) { iCurriculumIds = curriculumIds; }
 	}
 
-	public static class DeleteCurriculaResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public DeleteCurriculaResponse() {}
-		public DeleteCurriculaResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class DeleteCurriculaResponse extends GwtRpcResp<Boolean> {}
 
 
 	public static class MergeCurriculaRequest implements GwtRpcRequest<MergeCurriculaResponse> {
@@ -234,13 +162,7 @@ public class CurriculumServices {
 		public void setCurriculumIds(Set<Long> curriculumIds) { iCurriculumIds = curriculumIds; }
 	}
 
-	public static class MergeCurriculaResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public MergeCurriculaResponse() {}
-		public MergeCurriculaResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class MergeCurriculaResponse extends GwtRpcResp<Boolean> {}
 
 
 	public static class FindCurriculaForACourseRequest implements GwtRpcRequest<FindCurriculaForACourseResponse> {
@@ -251,13 +173,7 @@ public class CurriculumServices {
 		public void setCourseName(String courseName) { iCourseName = courseName; }
 	}
 
-	public static class FindCurriculaForACourseResponse implements GwtRpcResponse {
-		TreeSet<CurriculumInterface> iValue;
-		public FindCurriculaForACourseResponse() {}
-		public FindCurriculaForACourseResponse(TreeSet<CurriculumInterface> value) { iValue = value; }
-		public TreeSet<CurriculumInterface> getValue() { return iValue; }
-		public void setValue(TreeSet<CurriculumInterface> value) { iValue = value; }
-	}
+	public static class FindCurriculaForACourseResponse extends GwtRpcResp<TreeSet<CurriculumInterface>> {}
 
 
 	public static class FindCurriculaForAnInstructionalOfferingRequest implements GwtRpcRequest<FindCurriculaForACourseResponse> {
@@ -276,13 +192,7 @@ public class CurriculumServices {
 		public void setCurricula(List<CurriculumInterface> curricula) { iCurricula = curricula; }
 	}
 
-	public static class SaveClassificationsResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public SaveClassificationsResponse() {}
-		public SaveClassificationsResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class SaveClassificationsResponse extends GwtRpcResp<Boolean> {}
 		
 	public static class ListCourseOfferingsRequest implements GwtRpcRequest<ListCourseOfferingsResponse> {
 		String iQuery;
@@ -303,13 +213,7 @@ public class CurriculumServices {
 		public void setCheckDepartment(String query, Integer limit, boolean includeNotOffered, boolean checkDepartment) { iCheckDepartment = checkDepartment; }
 	}
 
-	public static class ListCourseOfferingsResponse implements GwtRpcResponse {
-		Collection<ClassAssignmentInterface.CourseAssignment> iValue;
-		public ListCourseOfferingsResponse() {}
-		public ListCourseOfferingsResponse(Collection<ClassAssignmentInterface.CourseAssignment> value) { iValue = value; }
-		public Collection<ClassAssignmentInterface.CourseAssignment> getValue() { return iValue; }
-		public void setValue(Collection<ClassAssignmentInterface.CourseAssignment> value) { iValue = value; }
-	}
+	public static class ListCourseOfferingsResponse extends GwtRpcResp<Collection<ClassAssignmentInterface.CourseAssignment>> {}
 
 	public static class RetrieveCourseDetailsRequest implements GwtRpcRequest<RetrieveCourseDetailsResponse> {
 		String iCourse;
@@ -319,13 +223,7 @@ public class CurriculumServices {
 		public void setCourse(String course) { iCourse = course; }
 	}
 
-	public static class RetrieveCourseDetailsResponse implements GwtRpcResponse {
-		String iValue;
-		public RetrieveCourseDetailsResponse() {}
-		public RetrieveCourseDetailsResponse(String value) { iValue = value; }
-		public String getValue() { return iValue; }
-		public void setValue(String value) { iValue = value; }
-	}
+	public static class RetrieveCourseDetailsResponse extends GwtRpcResp<String> {}
 
 
 	public static class ListClassesRequest implements GwtRpcRequest<ListClassesResponse> {
@@ -336,50 +234,26 @@ public class CurriculumServices {
 		public void setCourse(String course) { iCourse = course; }
 	}
 
-	public static class ListClassesResponse implements GwtRpcResponse {
-		Collection<ClassAssignmentInterface.ClassAssignment> iValue;
-		public ListClassesResponse() {}
-		public ListClassesResponse(Collection<ClassAssignmentInterface.ClassAssignment> value) { iValue = value; }
-		public Collection<ClassAssignmentInterface.ClassAssignment> getValue() { return iValue; }
-		public void setValue(Collection<ClassAssignmentInterface.ClassAssignment> value) { iValue = value; }
-	}
+	public static class ListClassesResponse extends GwtRpcResp<Collection<ClassAssignmentInterface.ClassAssignment>> {}
 
 
 	public static class GetCourseWidthRequest implements GwtRpcRequest<GetCourseWidthResponse> {
 		public GetCourseWidthRequest() {}
 	}
 
-	public static class GetCourseWidthResponse implements GwtRpcResponse {
-		String iValue;
-		public GetCourseWidthResponse() {}
-		public GetCourseWidthResponse(String value) { iValue = value; }
-		public String getValue() { return iValue; }
-		public void setValue(String value) { iValue = value; }
-	}
+	public static class GetCourseWidthResponse extends GwtRpcResp<String> {}
 
 	public static class CanAddCurriculumRequest implements GwtRpcRequest<CanAddCurriculumResponse> {
 		public CanAddCurriculumRequest() {}
 	}
 
-	public static class CanAddCurriculumResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public CanAddCurriculumResponse() {}
-		public CanAddCurriculumResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class CanAddCurriculumResponse extends GwtRpcResp<Boolean> {}
 
 	public static class IsAdminRequest implements GwtRpcRequest<IsAdminResponse> {
 		public IsAdminRequest() {}
 	}
 
-	public static class IsAdminResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public IsAdminResponse() {}
-		public IsAdminResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class IsAdminResponse extends GwtRpcResp<Boolean> {}
 
 	public static class MakeupCurriculaFromLastLikeDemandsRequest implements GwtRpcRequest<MakeupCurriculaFromLastLikeDemandsResponse> {
 		boolean iLastLike;
@@ -389,13 +263,7 @@ public class CurriculumServices {
 		public void setLastLike(boolean lastLike) { iLastLike = lastLike; }
 	}
 
-	public static class MakeupCurriculaFromLastLikeDemandsResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public MakeupCurriculaFromLastLikeDemandsResponse() {}
-		public MakeupCurriculaFromLastLikeDemandsResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class MakeupCurriculaFromLastLikeDemandsResponse extends GwtRpcResp<Boolean> {}
 
 
 	public static class UpdateCurriculaByProjectionsRequest implements GwtRpcRequest<UpdateCurriculaByProjectionsResponse> {
@@ -409,13 +277,7 @@ public class CurriculumServices {
 		public void setUpdateCurriculumCourses(boolean updateCurriculumCourses) { iUpdateCurriculumCourses = updateCurriculumCourses; }
 	}
 
-	public static class UpdateCurriculaByProjectionsResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public UpdateCurriculaByProjectionsResponse() {}
-		public UpdateCurriculaByProjectionsResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class UpdateCurriculaByProjectionsResponse extends GwtRpcResp<Boolean> {}
 
 	public static class PopulateCourseProjectedDemandsRequest implements GwtRpcRequest<PopulateCourseProjectedDemandsResponse> {
 		boolean iIncludeOtherStudents;
@@ -429,26 +291,14 @@ public class CurriculumServices {
 		public void setOfferingId(Long offeringId) { iOfferingId = offeringId; }
 	}
 
-	public static class PopulateCourseProjectedDemandsResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public PopulateCourseProjectedDemandsResponse() {}
-		public PopulateCourseProjectedDemandsResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class PopulateCourseProjectedDemandsResponse extends GwtRpcResp<Boolean> {}
 
 		
 	public static class LoadProjectionRulesRequest implements GwtRpcRequest<LoadProjectionRulesResponse> {
 		public LoadProjectionRulesRequest() {}
 	}
 
-	public static class LoadProjectionRulesResponse implements GwtRpcResponse {
-		HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> iValue;
-		public LoadProjectionRulesResponse() {}
-		public LoadProjectionRulesResponse(HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> value) { iValue = value; }
-		public HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> getValue() { return iValue; }
-		public void setValue(HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> value) { iValue = value; }
-	}
+	public static class LoadProjectionRulesResponse extends GwtRpcResp<HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>>> {}
 
 	public static class SaveProjectionRulesRequest implements GwtRpcRequest<SaveProjectionRulesResponse> {
 		HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> iRules;
@@ -458,25 +308,13 @@ public class CurriculumServices {
 		public void setRules(HashMap<AcademicAreaInterface, HashMap<MajorInterface, HashMap<AcademicClassificationInterface, Number[]>>> rules) { iRules = rules; }
 	}
 
-	public static class SaveProjectionRulesResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public SaveProjectionRulesResponse() {}
-		public SaveProjectionRulesResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class SaveProjectionRulesResponse extends GwtRpcResp<Boolean> {}
 
 	public static class CanEditProjectionRulesRequest implements GwtRpcRequest<CanEditProjectionRulesResponse> {
 		public CanEditProjectionRulesRequest() {}
 	}
 
-	public static class CanEditProjectionRulesResponse implements GwtRpcResponse {
-		Boolean iValue;
-		public CanEditProjectionRulesResponse() {}
-		public CanEditProjectionRulesResponse(Boolean value) { iValue = value; }
-		public Boolean getValue() { return iValue; }
-		public void setValue(Boolean value) { iValue = value; }
-	}
+	public static class CanEditProjectionRulesResponse extends GwtRpcResp<Boolean> {}
 
 	public static class LoadTemplateRequest implements GwtRpcRequest<LoadTemplateResponse> {
 		Long iAcadAreaId;
@@ -489,11 +327,5 @@ public class CurriculumServices {
 		public void setMajors(List<Long> majors) { iMajors = majors; }
 	}
 
-	public static class LoadTemplateResponse implements GwtRpcResponse {
-		CurriculumInterface iValue;
-		public LoadTemplateResponse() {}
-		public LoadTemplateResponse(CurriculumInterface value) { iValue = value; }
-		public CurriculumInterface getValue() { return iValue; }
-		public void setValue(CurriculumInterface value) { iValue = value; }
-	}
+	public static class LoadTemplateResponse extends GwtRpcResp<CurriculumInterface> {}
 }

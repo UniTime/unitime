@@ -63,7 +63,7 @@ public class FindReservationsBackend extends ReservationBackend implements GwtRp
 				hibSession.close();
 			}
 			Collections.sort(results);
-			return new FindReservationsResponse(results);
+			return new FindReservationsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

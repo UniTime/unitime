@@ -30,13 +30,19 @@ import org.unitime.timetable.gwt.client.aria.AriaPasswordTextBox;
 import org.unitime.timetable.gwt.client.aria.AriaStatus;
 import org.unitime.timetable.gwt.client.aria.AriaTextBox;
 import org.unitime.timetable.gwt.client.page.InfoPanel;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.PersonInterface;
 import org.unitime.timetable.gwt.shared.UserAuthenticationProvider;
+import org.unitime.timetable.gwt.shared.SectioningServices.LogInRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LogInResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.LogOutRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LogOutResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.WhoAmIRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.WhoAmIResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.JavaScriptObject;
@@ -69,6 +75,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
 	public static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 
 	private InfoPanel iPanel;
 	
@@ -84,9 +91,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 	
 	private ArrayList<UserAuthenticatedHandler> iUserAuthenticatedHandlers = new ArrayList<UserAuthenticatedHandler>();
 	
-	private static final SectioningServiceAsync sSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
-	
-	private static AsyncCallback<String> sAuthenticateCallback = null;
+	private static AsyncCallback<LogInResponse> sAuthenticateCallback = null;
 	
 	private boolean iLoggedIn = false;
 	private boolean iGuest = false;
@@ -182,7 +187,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 			@Override
 			public void onValueChange(ValueChangeEvent<PersonInterface> event) {
 				if (event.getValue() != null)
-					sSectioningService.logIn("LOOKUP", event.getValue().getId(), null, sAuthenticateCallback);
+					RPC.execute(new LogInRequest("LOOKUP", event.getValue().getId(), null), sAuthenticateCallback);
 			}
 		});
 		iLookup = new AriaButton(MESSAGES.buttonUserLookup());
@@ -247,7 +252,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 		
 		iPanel.setClickHandler(ch);
 		
-		sAuthenticateCallback = new AsyncCallback<String>() {
+		sAuthenticateCallback = new AsyncCallback<LogInResponse>() {
 			public void onFailure(Throwable caught) {
 				AriaStatus.getInstance().setText(caught.getMessage());
 				iError.setText(caught.getMessage());
@@ -266,7 +271,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 					}
 				});
 			}
-			public void onSuccess(String result) {
+			public void onSuccess(LogInResponse result) {
 				iLastPin = (iPin == null ? null : iPin.getText());
 				iUserName.setEnabled(true);
 				iUserPassword.setEnabled(true);
@@ -276,7 +281,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 				iSkip.setEnabled(true);
 				iError.setVisible(false);
 				iDialog.hide();
-				authenticated(result);
+				authenticated(result == null ? null : result.getValue());
 				UserAuthenticatedEvent e = new UserAuthenticatedEvent(iGuest);
 				for (UserAuthenticatedHandler h: iUserAuthenticatedHandlers)
 					h.onLogIn(e);
@@ -368,9 +373,9 @@ public class UserAuthentication implements UserAuthenticationProvider {
 	private void logIn(boolean guest) {
 		iError.setVisible(false);
 		if (guest) {
-			sSectioningService.logOut(new AsyncCallback<Boolean>() {
+			RPC.execute(new LogOutRequest(), new AsyncCallback<LogOutResponse>() {
 				public void onFailure(Throwable caught) { }
-				public void onSuccess(Boolean result) {
+				public void onSuccess(LogOutResponse result) {
 					iDialog.hide();
 					authenticated(null);
 					UserAuthenticatedEvent e = new UserAuthenticatedEvent(iGuest);
@@ -388,21 +393,21 @@ public class UserAuthentication implements UserAuthenticationProvider {
 			iPin.setEnabled(false);
 		iLogIn.setEnabled(false);
 		iSkip.setEnabled(false);
-		sSectioningService.logIn(iUserName.getText(), iUserPassword.getText(), (iPin == null ? null : iPin.getText()), sAuthenticateCallback);
+		RPC.execute(new LogInRequest(iUserName.getText(), iUserPassword.getText(), (iPin == null ? null : iPin.getText())), sAuthenticateCallback);
 	}
 	
 	public void logOut() {
-		sSectioningService.logOut(new AsyncCallback<Boolean>() {
+		RPC.execute(new LogOutRequest(), new AsyncCallback<LogOutResponse>() {
 			public void onFailure(Throwable caught) { }
-			public void onSuccess(Boolean result) {
-				if (result) {
+			public void onSuccess(LogOutResponse result) {
+				if (result != null && result.getValue()) {
 					authenticated(null);
 					UserAuthenticatedEvent e = new UserAuthenticatedEvent(iGuest);
 					for (UserAuthenticatedHandler h: iUserAuthenticatedHandlers)
 						h.onLogOut(e);
 					Client.reloadMenu();
 				} else {
-					sSectioningService.whoAmI(new AsyncCallback<String>() {
+					RPC.execute(new WhoAmIRequest(), new AsyncCallback<WhoAmIResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							authenticated(null);
@@ -413,8 +418,8 @@ public class UserAuthentication implements UserAuthenticationProvider {
 						}
 
 						@Override
-						public void onSuccess(String result) {
-							authenticated(result);
+						public void onSuccess(WhoAmIResponse result) {
+							authenticated(result == null ? null : result.getValue());
 							UserAuthenticatedEvent e = new UserAuthenticatedEvent(iGuest);
 							for (UserAuthenticatedHandler h: iUserAuthenticatedHandlers)
 								h.onLogOut(e);
@@ -476,7 +481,7 @@ public class UserAuthentication implements UserAuthenticationProvider {
 	}
 	
 	public static void personFound(String externalUniqueId) {
-		sSectioningService.logIn("LOOKUP", externalUniqueId, null, sAuthenticateCallback);
+		RPC.execute(new LogInRequest("LOOKUP", externalUniqueId, null), sAuthenticateCallback);
 	}
 	
 	public boolean isLoggedIn() {

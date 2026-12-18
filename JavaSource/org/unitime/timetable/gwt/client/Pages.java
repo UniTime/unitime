@@ -124,7 +124,6 @@ import org.unitime.timetable.gwt.client.solver.SolverLogPage;
 import org.unitime.timetable.gwt.client.solver.SolverPage;
 import org.unitime.timetable.gwt.client.solver.SuggestionsPage;
 import org.unitime.timetable.gwt.client.solver.TimetablePage;
-import org.unitime.timetable.gwt.client.test.OnlineSectioningTest;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 
 import com.google.gwt.user.client.ui.Widget;
@@ -178,10 +177,6 @@ public enum Pages {
 	reservations(new PageFactory() {
 		public Widget create() { return new ReservationsPage(); }
 		public String name(GwtMessages messages) { return messages.pageReservations(); }
-		}),
-	sectioningtest(new PageFactory() {
-		public Widget create() { return new OnlineSectioningTest(); }
-		public String name(GwtMessages messages) { return messages.pageOnlineStudentSectioningTest(); }
 		}),
 	hql(new PageFactory() {
 		public Widget create() { return new SavedHQLPage(); }

@@ -54,8 +54,6 @@ import org.unitime.timetable.model.QueryLog;
 import org.unitime.timetable.model.dao.QueryLogDAO;
 import org.unitime.timetable.security.UserContext;
 import org.unitime.timetable.security.context.AnonymousUserContext;
-import org.unitime.timetable.spring.gwt.GwtDispatcherServlet;
-import org.unitime.timetable.spring.gwt.GwtDispatcherServlet.GwtCallInfo;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -153,11 +151,7 @@ public class QueryLogFilter implements Filter {
 						q.setUid(user.getTrueExternalUserId());
 				}
 			} catch (IllegalStateException e) {}
-			GwtCallInfo callInfo = GwtDispatcherServlet.getLastQuery();
-			if (callInfo != null) {
-				q.setQuery(callInfo.getQuery());
-				q.setUri(q.getUri() + ": " + callInfo.getTarget());
-			} else if (ApplicationProperty.QueryLogJSON.isTrue()) {
+			if (ApplicationProperty.QueryLogJSON.isTrue()) {
 				try {
 					Map<String, Object> params = new HashMap<String, Object>();
 					for (Map.Entry<String, String[]> e: r.getParameterMap().entrySet()) {

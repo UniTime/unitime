@@ -57,7 +57,7 @@ public class LoadDepartmentsBackend extends CurriculumBackend implements GwtRpcI
 				hibSession.close();
 			}
 			sLog.debug("Loaded " + results.size() + " departments (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new LoadDepartmentsResponse(results);
+			return new LoadDepartmentsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

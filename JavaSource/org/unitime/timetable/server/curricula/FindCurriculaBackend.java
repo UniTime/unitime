@@ -90,7 +90,7 @@ public class FindCurriculaBackend extends CurriculumBackend implements GwtRpcImp
 				results.add(ci);
 			}
 			sLog.debug("Found " + results.size() + " curricula (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new FindCurriculaResponse(results);
+			return new FindCurriculaResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

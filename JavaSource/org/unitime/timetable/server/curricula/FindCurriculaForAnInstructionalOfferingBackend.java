@@ -84,7 +84,7 @@ public class FindCurriculaForAnInstructionalOfferingBackend extends CurriculumBa
 				hibSession.close();
 			}
 			sLog.debug("Found " + results.size() + " curricula (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new FindCurriculaForACourseResponse(results);
+			return new FindCurriculaForACourseResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

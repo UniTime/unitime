@@ -20,7 +20,6 @@
 package org.unitime.timetable.gwt.shared;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -30,6 +29,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
+import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
 import org.unitime.timetable.gwt.shared.EventInterface.SessionMonth;
 
 import com.google.gwt.user.client.rpc.IsSerializable;
@@ -40,7 +41,7 @@ import com.google.gwt.user.client.rpc.IsSerializable;
 public class OnlineSectioningInterface implements IsSerializable, Serializable {
 	private static final long serialVersionUID = 1L;
 	
-	public static class EligibilityCheck implements IsSerializable, Serializable {
+	public static class EligibilityCheck implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private long iFlags = 0;
 		private String iMessage = null;
@@ -187,7 +188,7 @@ public class OnlineSectioningInterface implements IsSerializable, Serializable {
 		public void setAdvisorWaitListedCourseIds(Set<Long> advisorWaitListedCourseIds) { iAdvisorWaitListedCourseIds = advisorWaitListedCourseIds; } 
 	}
 	
-	public static class SectioningProperties implements IsSerializable, Serializable {
+	public static class SectioningProperties implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private Long iSessionId = null;
 		private boolean iAdmin = false, iAdvisor = false;
@@ -316,7 +317,7 @@ public class OnlineSectioningInterface implements IsSerializable, Serializable {
 		}
 	}
 	
-	public static class StudentStatusInfos extends ArrayList<StudentStatusInfo> implements IsSerializable, Serializable {
+	public static class StudentStatusInfos extends GwtRpcResponseList<StudentStatusInfo> implements IsSerializable, Serializable {
 		private static final long serialVersionUID = 1L;
 		private boolean iRestrictedStatusChange = false, iSameTypeCheck = false;
 
@@ -582,7 +583,7 @@ public class OnlineSectioningInterface implements IsSerializable, Serializable {
 		}
 	}
 	
-	public static class StudentInfo implements IsSerializable, Serializable {
+	public static class StudentInfo implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private Long iStudentId;
 		private Long iSessionId;
@@ -610,7 +611,7 @@ public class OnlineSectioningInterface implements IsSerializable, Serializable {
 		public void setSessionName(String name) { iSessionName = name; }
 	}
 	
-	public static class AdvisingStudentDetails implements IsSerializable, Serializable {
+	public static class AdvisingStudentDetails implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private Long iStudentId;
 		private Long iSessionId;
@@ -750,7 +751,7 @@ public class OnlineSectioningInterface implements IsSerializable, Serializable {
 		}
 	}
 	
-	public static class AdvisorCourseRequestSubmission implements IsSerializable, Serializable {
+	public static class AdvisorCourseRequestSubmission implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private byte[] iPdf;
 		private boolean iUpdated = false;

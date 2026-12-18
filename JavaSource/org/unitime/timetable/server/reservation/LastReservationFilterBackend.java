@@ -32,6 +32,6 @@ public class LastReservationFilterBackend extends ReservationBackend implements 
 	@PreAuthorize("checkPermission('Reservations')")
 	public LastReservationFilterResponse execute(LastReservationFilterRequest request, SessionContext context) {
 		String filter = (String)context.getAttribute("Reservations.LastFilter");
-		return new LastReservationFilterResponse(filter == null ? "mode:\"Not Expired\"" : filter);
+		return new LastReservationFilterResponse().forValue(filter == null ? "mode:\"Not Expired\"" : filter);
 	}
 }

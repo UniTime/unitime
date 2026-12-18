@@ -64,7 +64,7 @@ public class GetReservationsBackend extends ReservationBackend implements GwtRpc
 				hibSession.close();
 			}
 			Collections.sort(results);
-			return new GetReservationsResponse(results);
+			return new GetReservationsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

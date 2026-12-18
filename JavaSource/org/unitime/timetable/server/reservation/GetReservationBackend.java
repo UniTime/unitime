@@ -57,7 +57,7 @@ public class GetReservationBackend extends ReservationBackend implements GwtRpcI
 			} finally {
 				hibSession.close();
 			}
-			return new GetReservationResponse(r);
+			return new GetReservationResponse().forValue(r);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

@@ -56,7 +56,7 @@ public class LoadClassificationsBackend extends CurriculumBackend implements Gwt
 			List<Long> curriculumIds = request.getCurriculumIds();
 			sLog.debug("loadClassifications(curriculumIds=" + curriculumIds + ")");
 			Long s0 = System.currentTimeMillis();
-			if (curriculumIds == null || curriculumIds.isEmpty()) return new LoadClassificationsResponse(new ArrayList<CurriculumClassificationInterface>());
+			if (curriculumIds == null || curriculumIds.isEmpty()) return new LoadClassificationsResponse().forValue(new ArrayList<CurriculumClassificationInterface>());
 			
 			List<CurriculumClassificationInterface> results = new ArrayList<CurriculumClassificationInterface>();
 			
@@ -196,7 +196,7 @@ public class LoadClassificationsBackend extends CurriculumBackend implements Gwt
 				hibSession.close();
 			}
 			sLog.debug("Loaded " + results.size() + " classifications (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new LoadClassificationsResponse(results);
+			return new LoadClassificationsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

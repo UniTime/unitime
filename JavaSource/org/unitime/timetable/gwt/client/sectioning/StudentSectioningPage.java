@@ -26,14 +26,18 @@ import org.unitime.timetable.gwt.client.sectioning.UserAuthentication.UserAuthen
 import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
 import org.unitime.timetable.gwt.client.widgets.UniTimeConfirmationDialog;
 import org.unitime.timetable.gwt.client.widgets.UniTimeFrameDialog;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider.AcademicSessionInfo;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider.AcademicSessionMatcher;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.SectioningProperties;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetPropertiesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LastAcademicSessionRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.WhoAmIRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.WhoAmIResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ClickEvent;
@@ -54,8 +58,7 @@ import com.google.gwt.user.client.ui.SimplePanel;
 public class StudentSectioningPage extends Composite {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
-	
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	
 	public static enum Mode {
 		SECTIONING(true),
@@ -90,7 +93,7 @@ public class StudentSectioningPage extends Composite {
 		final UserAuthentication userAuthentication = new UserAuthentication(UniTimePageHeader.getInstance().getMiddle(), mode.isSectioning() ? !CONSTANTS.isAuthenticationRequired() : false);
 		
 		if (Location.getParameter("student") == null)
-			iSectioningService.whoAmI(new AsyncCallback<String>() {
+			RPC.execute(new WhoAmIRequest(), new AsyncCallback<WhoAmIResponse>() {
 				public void onFailure(Throwable caught) {
 					if (!mode.isSectioning() || CONSTANTS.isAuthenticationRequired() || CONSTANTS.tryAuthenticationWhenGuest()) {
 						if (CONSTANTS.allowUserLogin())
@@ -101,20 +104,20 @@ public class StudentSectioningPage extends Composite {
 							userAuthentication.authenticated(null);
 					}
 				}
-				public void onSuccess(String result) {
-					if (result == null) { // not authenticated
+				public void onSuccess(WhoAmIResponse result) {
+					if (result == null || result.getValue() == null) { // not authenticated
 						if (!mode.isSectioning() || CONSTANTS.isAuthenticationRequired() || CONSTANTS.tryAuthenticationWhenGuest()) {
 							if (CONSTANTS.allowUserLogin())
 								userAuthentication.authenticate();
 							else if (!mode.isSectioning() || CONSTANTS.isAuthenticationRequired())
 								ToolBox.open(GWT.getHostPageBaseURL() + "login?target=" + URL.encodeQueryString(Location.getHref()));
 							else
-								userAuthentication.authenticated(result);
+								userAuthentication.authenticated(result.getValue());
 						} else {
-							userAuthentication.authenticated(result);
+							userAuthentication.authenticated(result.getValue());
 						}
 					} else {
-						userAuthentication.authenticated(result);
+						userAuthentication.authenticated(result.getValue());
 					}
 				}
 			});
@@ -122,7 +125,7 @@ public class StudentSectioningPage extends Composite {
 		final AcademicSessionSelector sessionSelector = new AcademicSessionSelector(UniTimePageHeader.getInstance().getRight(), mode, true);
 		final String hash = Location.getHash();
 		
-		iSectioningService.getProperties(null, new AsyncCallback<SectioningProperties>() {
+		RPC.execute(new GetPropertiesRequest(), new AsyncCallback<SectioningProperties>() {
 			public void onFailure(Throwable caught) {
 			}
 
@@ -264,7 +267,7 @@ public class StudentSectioningPage extends Composite {
 		});
 		
 		if (Location.getParameter("session") == null && Location.getParameter("term") == null && (hash == null || !hash.startsWith("#@")))
-			iSectioningService.lastAcademicSession(mode.isSectioning(), new AsyncCallback<AcademicSessionProvider.AcademicSessionInfo>() {
+			RPC.execute(new LastAcademicSessionRequest(mode.isSectioning()), new AsyncCallback<AcademicSessionProvider.AcademicSessionInfo>() {
 				public void onFailure(Throwable caught) {
 					if (!userAuthentication.isShowing() && !UniTimeFrameDialog.hasDialog())
 						sessionSelector.selectSession();

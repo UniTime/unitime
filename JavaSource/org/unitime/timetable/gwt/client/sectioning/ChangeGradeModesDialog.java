@@ -40,13 +40,13 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeDialogBox;
 import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.WebTable;
 import org.unitime.timetable.gwt.client.widgets.WebTable.Cell;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.GradeMode;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSectioningContext;
@@ -93,7 +93,7 @@ public class ChangeGradeModesDialog extends UniTimeDialogBox {
 	protected static GwtMessages GWT_MESSAGES = GWT.create(GwtMessages.class);
 	protected static StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
 	protected static final StudentSectioningResources RESOURCES =  GWT.create(StudentSectioningResources.class);
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	
 	protected static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
 	private SimpleForm iForm;
@@ -292,7 +292,7 @@ public class ChangeGradeModesDialog extends UniTimeDialogBox {
 				}
 			}
 		}
-		iSectioningService.retrieveGradeModes(new RetrieveAvailableGradeModesRequest(iContext), new AsyncCallback<RetrieveAvailableGradeModesResponse>() {
+		RPC.execute(new RetrieveAvailableGradeModesRequest(iContext), new AsyncCallback<RetrieveAvailableGradeModesResponse>() {
 
 			@Override
 			public void onFailure(Throwable caught) {
@@ -617,8 +617,7 @@ public class ChangeGradeModesDialog extends UniTimeDialogBox {
 		}
 		if (request.hasGradeModeChanges() || request.hasCreditChanges()) {
 			LoadingWidget.getInstance().show(MESSAGES.waitChangeGradeModes());
-			iSectioningService.changeGradeModes(request, new AsyncCallback<ChangeGradeModesResponse>() {
-				
+			RPC.execute(request, new AsyncCallback<ChangeGradeModesResponse>() {
 				@Override
 				public void onSuccess(ChangeGradeModesResponse response) {
 					if (response.hasRequests())

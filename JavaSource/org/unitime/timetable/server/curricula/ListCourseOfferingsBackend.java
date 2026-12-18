@@ -104,7 +104,7 @@ public class ListCourseOfferingsBackend extends CurriculumBackend implements Gwt
 				hibSession.close();
 			}
 			sLog.debug("Found " + results.size() + " course offerings  (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new ListCourseOfferingsResponse(results);
+			return new ListCourseOfferingsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

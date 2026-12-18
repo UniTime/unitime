@@ -42,7 +42,7 @@ import org.unitime.timetable.gwt.client.widgets.CourseFinderClasses;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderCoursesWithFilter;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderDetails;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderDialog;
-import org.unitime.timetable.gwt.client.widgets.DataProvider;
+import org.unitime.timetable.gwt.client.widgets.DataProvider.AbstractDateProvider;
 import org.unitime.timetable.gwt.client.widgets.ImageLink;
 import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
 import org.unitime.timetable.gwt.client.widgets.P;
@@ -53,13 +53,14 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.WebTable;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.MouseClickListener;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.TableEvent;
+import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface;
@@ -95,6 +96,25 @@ import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourseStatus;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.EligibilityCheck;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.EligibilityCheck.EligibilityFlag;
+import org.unitime.timetable.gwt.shared.SectioningServices.CheckEligibilityRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.EnrollRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetAdvisorRequestsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetStudentSchedulingPreferencesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListCourseOfferingsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListCourseOfferingsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListDegreePlansRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListDegreePlansResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.SaveRequestRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SavedRequestRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SavedResultRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SectionRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SetStudentSchedulingPreferencesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SetStudentSchedulingPreferencesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.WaitListSubmitOverridesRequest;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.GradeMode;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSectioningContext;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.WaitListMode;
@@ -158,8 +178,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 	public static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
 	public static final GwtMessages GWT_MESSAGES = GWT.create(GwtMessages.class);
 	private static DateTimeFormat sDF = DateTimeFormat.getFormat(CONSTANTS.requestWaitListedDateFormat());
-
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	
 	private AcademicSessionProvider iSessionSelector;
 	private UserAuthenticationProvider iUserAuthentication;
@@ -487,9 +506,9 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 					iSchedulingPreferencesDialog = new StudentSchedulingPreferencesDialog(iSessionSelector) {
 						protected void doApply() {
 							super.doApply();
-							iSectioningService.setStudentSchedulingPreferences(iContext, getValue(), new AsyncCallback<Boolean>() {
+							RPC.execute(new SetStudentSchedulingPreferencesRequest(iContext, getValue()), new AsyncCallback<SetStudentSchedulingPreferencesResponse>() {
 								@Override
-								public void onSuccess(Boolean result) {
+								public void onSuccess(SetStudentSchedulingPreferencesResponse result) {
 									iStatus.info(MESSAGES.infoSchedulingPreferencesUpdated());
 								}
 								@Override
@@ -500,7 +519,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 						}
 					};
 				}
-				iSectioningService.getStudentSchedulingPreferences(iContext, new AsyncCallback<StudentSchedulingPreferencesInterface>() {
+				RPC.execute(new GetStudentSchedulingPreferencesRequest(iContext), new AsyncCallback<StudentSchedulingPreferencesInterface>() {
 					@Override
 					public void onSuccess(StudentSchedulingPreferencesInterface result) {
 						if (result != null) {
@@ -520,7 +539,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			@Override
 			public void onClick(ClickEvent event) {
 				LoadingWidget.getInstance().show(MESSAGES.waitListDegreePlans());
-				iSectioningService.listDegreePlans(iContext, new AsyncCallback<List<DegreePlanInterface>>() {
+				RPC.execute(new ListDegreePlansRequest(iContext), new AsyncCallback<ListDegreePlansResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						LoadingWidget.getInstance().hide();
@@ -539,23 +558,23 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 						}
 					}
 					@Override
-					public void onSuccess(List<DegreePlanInterface> result) {
+					public void onSuccess(ListDegreePlansResponse result) {
 						LoadingWidget.getInstance().hide();
-						if (result == null || result.isEmpty()) {
+						if (result == null || result.getValue() == null || result.getValue().isEmpty()) {
 							iStatus.info(MESSAGES.failedNoDegreePlans());
 						} else {
 							CourseFinderDetails details = new CourseFinderDetails();
-							details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+							details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, RetrieveCourseDetailsResponse>() {
 								@Override
-								public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-									iSectioningService.retrieveCourseDetails(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+								public void execute(CourseAssignment source, AsyncCallback<RetrieveCourseDetailsResponse> callback) {
+									RPC.execute(new RetrieveCourseDetailsRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 								}
 							});
 							CourseFinderClasses classes = new CourseFinderClasses(false, iSpecRegCx);
-							classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+							classes.setDataProvider(new AbstractDateProvider<ClassAssignmentInterface.CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>() {
 								@Override
-								public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-									iSectioningService.listClasses(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+								public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+									RPC.execute(new ListClassesRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 								}
 							});
 							if (iDegreePlanDialog == null) {
@@ -588,10 +607,10 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 									}
 								};
 							}
-							if (result.size() == 1)
-								iDegreePlanDialog.open(result.get(0), false);
+							if (result.getValue().size() == 1)
+								iDegreePlanDialog.open(result.getValue().get(0), false);
 							else
-								iDegreePlansSelectionDialog.open(result);
+								iDegreePlansSelectionDialog.open(result.getValue());
 						}
 					}
 				});
@@ -603,7 +622,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			@Override
 			public void onClick(ClickEvent event) {
 				LoadingWidget.getInstance().show(MESSAGES.waitAdvisorRequests());
-				iSectioningService.getAdvisorRequests(iContext, new AsyncCallback<CourseRequestInterface>() {
+				RPC.execute(new GetAdvisorRequestsRequest(iContext), new AsyncCallback<CourseRequestInterface>() {
 
 					@Override
 					public void onFailure(Throwable caught) {
@@ -710,7 +729,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 									iContext,
 									rc.getRequestId(), rc.getCourseId(), rc.getCourseName(),
 									requestorNote, iMode == Mode.REQUESTS);
-							iSectioningService.updateSpecialRequest(request, new AsyncCallback<UpdateSpecialRegistrationResponse>() {
+							RPC.execute(request, new AsyncCallback<UpdateSpecialRegistrationResponse>() {
 								@Override
 								public void onSuccess(UpdateSpecialRegistrationResponse result) {
 									if (result.isFailure() && result.hasMessage()) {
@@ -766,7 +785,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 									iContext,
 									request.getRequestId(), null, request.hasMaxCreditOverride() && request.getMaxCreditOverride() <= 0 ? "MINI" : "MAXI",
 									requestorNote, iMode == Mode.REQUESTS);
-							iSectioningService.updateSpecialRequest(req, new AsyncCallback<UpdateSpecialRegistrationResponse>() {
+							RPC.execute(req, new AsyncCallback<UpdateSpecialRegistrationResponse>() {
 								@Override
 								public void onSuccess(UpdateSpecialRegistrationResponse result) {
 									if (result.isFailure() && result.hasMessage()) {
@@ -827,7 +846,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 									reg.getRequestId(), courseId,
 									(course != null && !course.isEmpty() ? course : reg.hasMinCredit() ? "MINI" : "MAXI"),
 									requestorNote, iMode == Mode.REQUESTS);
-							iSectioningService.updateSpecialRequest(request, new AsyncCallback<UpdateSpecialRegistrationResponse>() {
+							RPC.execute(request, new AsyncCallback<UpdateSpecialRegistrationResponse>() {
 								@Override
 								public void onSuccess(UpdateSpecialRegistrationResponse result) {
 									if (result.isFailure() && result.hasMessage()) {
@@ -979,7 +998,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 								courseRequests.dropCourse(rc);
 							}
 						LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
-						iSectioningService.section(courseRequests, iLastResult, specReg.getChanges(), new AsyncCallback<ClassAssignmentInterface>() {
+						RPC.execute(new SectionRequest(courseRequests, iLastResult, specReg.getChanges()), new AsyncCallback<ClassAssignmentInterface>() {
 							public void onSuccess(ClassAssignmentInterface result) {
 								if (specReg.hasSpaceConflict() || specReg.hasTimeConflict() || specReg.hasLinkedConflict()) iSpecRegCx.setDisclaimerAccepted(true);
 								iCourseRequests.setRequest(courseRequests);
@@ -1000,7 +1019,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 												iCourseRequests.setWaitList(course.getCourseId(), true);
 												LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 												CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-												iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+												RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 													public void onFailure(Throwable caught) {
 														LoadingWidget.getInstance().hide();
 														iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
@@ -1032,7 +1051,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			public void doCancel(String requestId, final AsyncCallback<Boolean> callback) {
 				CancelSpecialRegistrationRequest req = new CancelSpecialRegistrationRequest(iContext);
 				req.setRequestId(requestId);
-				iSectioningService.cancelSpecialRequest(req, new AsyncCallback<CancelSpecialRegistrationResponse>() {
+				RPC.execute(req, new AsyncCallback<CancelSpecialRegistrationResponse>() {
 					@Override
 					public void onSuccess(CancelSpecialRegistrationResponse result) {
 						if (result.isFailure() && result.hasMessage())
@@ -1184,7 +1203,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			public void onClick(ClickEvent event) {
 				clearMessage();
 				LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
-				iSectioningService.section(iCourseRequests.getRequest(), null, new AsyncCallback<ClassAssignmentInterface>() {
+				RPC.execute(new SectionRequest(iCourseRequests.getRequest(), null), new AsyncCallback<ClassAssignmentInterface>() {
 					public void onFailure(Throwable caught) {
 						iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
 						LoadingWidget.getInstance().hide();
@@ -1207,7 +1226,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 						updateHistory();
 						if (result) {
 							LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
-							iSectioningService.section(iCourseRequests.getRequest(), iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+							RPC.execute(new SectionRequest(iCourseRequests.getRequest(), iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 								public void onFailure(Throwable caught) {
 									iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
 									LoadingWidget.getInstance().hide();
@@ -1296,7 +1315,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 						clearMessage();
 						LoadingWidget.getInstance().show(MESSAGES.waitEnroll());
 						final ArrayList<ClassAssignmentInterface.ClassAssignment> lastEnrollment = new ArrayList<ClassAssignmentInterface.ClassAssignment>(iLastResult);
-						iSectioningService.enroll(iCourseRequests.getRequest(), iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+						RPC.execute(new EnrollRequest(iCourseRequests.getRequest(), iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 							public void onSuccess(ClassAssignmentInterface result) {
 								LoadingWidget.getInstance().hide();
 								iSavedAssignment = result;
@@ -1328,7 +1347,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 									iStatus.done(MESSAGES.enrollOK());
 								updateHistory();
 								if (iEligibilityCheck != null && iEligibilityCheck.hasFlag(EligibilityFlag.RECHECK_AFTER_ENROLLMENT)) {
-									iSectioningService.checkEligibility(iContext,
+									RPC.execute(new CheckEligibilityRequest(iContext),
 											new AsyncCallback<OnlineSectioningInterface.EligibilityCheck>() {
 												@Override
 												public void onFailure(Throwable caught) {
@@ -1497,7 +1516,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 						if (result) {
 							LoadingWidget.getInstance().show(MESSAGES.courseRequestsSaving());
 							final CourseRequestInterface request = iCourseRequests.getRequest();
-							iSectioningService.saveRequest(request, new AsyncCallback<CourseRequestInterface>() {
+							RPC.execute(new SaveRequestRequest(request), new AsyncCallback<CourseRequestInterface>() {
 								public void onSuccess(final CourseRequestInterface result) {
 									if (result != null) {
 										if (iScheduleChanged) {
@@ -1603,7 +1622,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 					iCourseRequests.dropCourse(event.getAssignment());
 					LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 					CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-					iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+					RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 						public void onFailure(Throwable caught) {
 							LoadingWidget.getInstance().hide();
 							iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
@@ -1694,7 +1713,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 											
 											LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 											CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-											iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+											RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 												public void onFailure(Throwable caught) {
 													iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
 													LoadingWidget.getInstance().hide();
@@ -2028,7 +2047,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 								
 								LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 								CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-								iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+								RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 									public void onFailure(Throwable caught) {
 										iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
 										LoadingWidget.getInstance().hide();
@@ -2527,7 +2546,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 		iStartOver.setVisible(false); iStartOver.setEnabled(false);
 		iSpecRegCx.reset();
 		iContext.setPin(pin);
-		iSectioningService.checkEligibility(iContext, new AsyncCallback<OnlineSectioningInterface.EligibilityCheck>() {
+		RPC.execute(new CheckEligibilityRequest(iContext), new AsyncCallback<OnlineSectioningInterface.EligibilityCheck>() {
 			@Override
 			public void onSuccess(OnlineSectioningInterface.EligibilityCheck result) {
 				clearMessage(false);
@@ -2696,7 +2715,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 								ArrayList<ClassAssignmentInterface.ClassAssignment> classes = new ArrayList<ClassAssignmentInterface.ClassAssignment>();
 								for (ClassAssignmentInterface.CourseAssignment course: saved.getCourseAssignments())
 									classes.addAll(course.getClassAssignments());
-								iSectioningService.section(request, classes, new AsyncCallback<ClassAssignmentInterface>() {
+								RPC.execute(new SectionRequest(request, classes), new AsyncCallback<ClassAssignmentInterface>() {
 									public void onFailure(Throwable caught) {
 										LoadingWidget.getInstance().hide();
 									}
@@ -2713,9 +2732,9 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 				}
 				if (iEligibilityCheck != null && iEligibilityCheck.hasFlag(EligibilityFlag.HAS_SPECREG)) { // && iEligibilityCheck.hasFlag(EligibilityFlag.CAN_SPECREG)
 					iSpecialRegistrationsPanel.showWaiting();
-					iSectioningService.retrieveAllSpecialRequests(
+					RPC.execute(
 							new RetrieveAllSpecialRegistrationsRequest(iContext),
-							new AsyncCallback<List<RetrieveSpecialRegistrationResponse>>() {
+							new AsyncCallback<GwtRpcResponseList<RetrieveSpecialRegistrationResponse>>() {
 								@Override
 								public void onFailure(Throwable caught) {
 									iStatus.error(MESSAGES.retrieveAllSpecialRegistrationsFail(caught.getMessage()), caught);
@@ -2723,7 +2742,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 								}
 
 								@Override
-								public void onSuccess(List<RetrieveSpecialRegistrationResponse> response) {
+								public void onSuccess(GwtRpcResponseList<RetrieveSpecialRegistrationResponse> response) {
 									iSpecialRegistrationsPanel.hideWaiting();
 									iSpecialRegistrationsPanel.populate(response, iSavedAssignment);
 									if (!iSpecialRegistrationsPanel.isVisible())
@@ -2737,7 +2756,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			}
 		};
 		iSpecialRegistrationsPanel.clearRegistrations();
-		iSectioningService.savedResult(iContext, callback);
+		RPC.execute(new SavedResultRequest(iContext), callback);
 	}
 	
 	public void lastRequest(final boolean changeViewIfNeeded) {
@@ -2760,7 +2779,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 					iSavedRequest = request;
 					if (iWaitListsPanel != null) iWaitListsPanel.populate(request, iSavedAssignment);
 				} else if (!iMode.isSectioning() && iSavedRequest == null) {
-					iSectioningService.savedRequest(iContext, new AsyncCallback<CourseRequestInterface>() {
+					RPC.execute(new SavedRequestRequest(iContext), new AsyncCallback<CourseRequestInterface>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							iStatus.error(caught.getMessage(), caught);
@@ -2797,7 +2816,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			}
 		};
 		
-		iSectioningService.savedRequest(iContext, callback);
+		RPC.execute(new SavedRequestRequest(iContext), callback);
 	}
 
 	public void showSuggestionsAsync(final int rowIndex) {
@@ -3381,24 +3400,24 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			});
 			final CourseFinderCoursesWithFilter courses = new CourseFinderCoursesWithFilter(iContext, CONSTANTS.showCourseTitle(), CONSTANTS.courseFinderSuggestWhenEmpty(), CONSTANTS.courseFinderShowRequired(), iSpecRegCx,
 					iEligibilityCheck != null && iEligibilityCheck.hasFlag(EligibilityFlag.CAN_WAITLIST));
-			courses.setDataProvider(new DataProvider<String, Collection<CourseAssignment>>() {
+			courses.setDataProvider(new AbstractDateProvider<String, Collection<CourseAssignment>, ListCourseOfferingsResponse>() {
 				@Override
-				public void getData(String source, AsyncCallback<Collection<CourseAssignment>> callback) {
-					iSectioningService.listCourseOfferings(iContext, courses.getFilter(), source, null, callback);
+				public void execute(String source, AsyncCallback<ListCourseOfferingsResponse> callback) {
+					RPC.execute(new ListCourseOfferingsRequest(iContext, courses.getFilter(), source, null), callback);
 				}
 			});
 			CourseFinderDetails details = new CourseFinderDetails();
-			details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+			details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, RetrieveCourseDetailsResponse>() {
 				@Override
-				public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-					iSectioningService.retrieveCourseDetails(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+				public void execute(CourseAssignment source, AsyncCallback<RetrieveCourseDetailsResponse> callback) {
+					RPC.execute(new RetrieveCourseDetailsRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 				}
 			});
 			CourseFinderClasses classes = new CourseFinderClasses(true, iSpecRegCx, courses.getRequiredCheckbox());
-			classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+			classes.setDataProvider(new AbstractDateProvider<ClassAssignmentInterface.CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>() {
 				@Override
-				public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-					iSectioningService.listClasses(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+				public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+					RPC.execute(new ListClassesRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 				}
 			});
 			courses.setCourseDetails(details, classes);
@@ -3418,7 +3437,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 								iCourseRequests.dropCourse(event.getSelectedItem());
 								LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 								CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-								iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+								RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 									public void onFailure(Throwable caught) {
 										LoadingWidget.getInstance().hide();
 										iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
@@ -3453,7 +3472,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 									iCourseRequests.addRequest(request);
 									LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 									CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-									iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+									RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 										public void onFailure(Throwable caught) {
 											LoadingWidget.getInstance().hide();
 											iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
@@ -3492,7 +3511,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 											iCourseRequests.addRequest(request);
 											LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 											CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-											iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+											RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 												public void onFailure(Throwable caught) {
 													LoadingWidget.getInstance().hide();
 													iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
@@ -3595,7 +3614,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 					for (Map.Entry<String, CourseRequestInterface.CourseMessage> e: notes.entrySet()) {
 						requestNotes.put(e.getKey(), e.getValue().getMessage());
 					}
-					iSectioningService.submitSpecialRequest(
+					RPC.execute(
 							new SubmitSpecialRegistrationRequest(iContext, iSpecRegCx.getRequestId(), iCourseRequests.getRequest(),
 									iLastEnrollment != null ? iLastEnrollment : iLastResult, errors, requestNotes, eligibilityResponse.getCredit()),
 							new AsyncCallback<SubmitSpecialRegistrationResponse>() {
@@ -3675,7 +3694,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 			}
 		});
 		dialog.center();
-		iSectioningService.checkSpecialRequestEligibility(
+		RPC.execute(
 				new SpecialRegistrationEligibilityRequest(iContext, iSpecRegCx.getRequestId(), iLastEnrollment, iLastAssignment == null ? null : iLastAssignment.getErrors()),
 				new AsyncCallback<SpecialRegistrationEligibilityResponse>() {
 					@Override
@@ -3719,7 +3738,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 					public void onSuccess(Boolean result) {
 						if (result) {
 							LoadingWidget.getInstance().show(MESSAGES.waitRequestWaitListOverrides());
-							iSectioningService.waitListSubmitOverrides(iSavedAssignment.getRequest(), lastCheck.getMaxCreditNeeded(), new AsyncCallback<CourseRequestInterface>() {
+							RPC.execute(new WaitListSubmitOverridesRequest(iSavedAssignment.getRequest(), lastCheck.getMaxCreditNeeded()), new AsyncCallback<CourseRequestInterface>() {
 								@Override
 								public void onSuccess(CourseRequestInterface result) {
 									iSavedRequest = result;
@@ -4200,7 +4219,7 @@ public class StudentSectioningWidget extends Composite implements HasResizeHandl
 					super.onSubmit();
 					LoadingWidget.getInstance().show(MESSAGES.courseRequestsScheduling());
 					CourseRequestInterface r = iCourseRequests.getRequest(); r.setNoChange(true);
-					iSectioningService.section(r, iLastResult, new AsyncCallback<ClassAssignmentInterface>() {
+					RPC.execute(new SectionRequest(r, iLastResult), new AsyncCallback<ClassAssignmentInterface>() {
 						public void onFailure(Throwable caught) {
 							iStatus.error(MESSAGES.exceptionSectioningFailed(caught.getMessage()), caught);
 							LoadingWidget.getInstance().hide();

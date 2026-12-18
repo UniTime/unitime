@@ -49,13 +49,6 @@
         <session-timeout>45</session-timeout>
     </session-config>
     
-	<!-- Sprint Servlets -->
-	<servlet>
-		<servlet-name>gwt-dispatcher</servlet-name>
-		<servlet-class>org.unitime.timetable.spring.gwt.GwtDispatcherServlet</servlet-class>
-		<load-on-startup>1</load-on-startup>
-	</servlet>
-
 	<servlet>
     	<servlet-name>calendarServlet</servlet-name>
     	<servlet-class>org.unitime.timetable.gwt.server.CalendarServlet</servlet-class>
@@ -122,11 +115,6 @@
     	<servlet-class>com.google.gwt.user.server.rpc.jakarta.XsrfTokenServiceServlet</servlet-class>
     </servlet>
     
-    <servlet-mapping>
-        <servlet-name>gwt-dispatcher</servlet-name>
-        <url-pattern>*.gwt</url-pattern>
-    </servlet-mapping>
-  
     <servlet-mapping>
       <servlet-name>calendarServlet</servlet-name>
       <url-pattern>/calendar</url-pattern>

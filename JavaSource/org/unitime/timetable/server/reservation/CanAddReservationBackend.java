@@ -31,6 +31,6 @@ public class CanAddReservationBackend extends ReservationBackend implements GwtR
 	@Override
 	@PreAuthorize("checkPermission('ReservationAdd')")
 	public CanAddReservationResponse execute(CanAddReservationRequest request, SessionContext context) {
-		return new CanAddReservationResponse(true);
+		return new CanAddReservationResponse().forValue(true);
 	}
 }

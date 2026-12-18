@@ -30,6 +30,6 @@ import org.unitime.timetable.security.SessionContext;
 public class GetCourseWidthBackend extends CurriculumBackend implements GwtRpcImplementation<GetCourseWidthRequest, GetCourseWidthResponse> {
 	@Override
 	public GetCourseWidthResponse execute(GetCourseWidthRequest request, SessionContext context) {
-		return new GetCourseWidthResponse(ApplicationProperty.CurriculaCourseWidth.value());
+		return new GetCourseWidthResponse().forValue(ApplicationProperty.CurriculaCourseWidth.value());
 	}
 }

@@ -49,7 +49,7 @@ public class DeleteBackend extends ReservationBackend implements GwtRpcImplement
 			try {
 				Reservation reservation = ReservationDAO.getInstance().get(reservationId, hibSession);
 				if (reservation == null)
-					return new DeleteResponse(false);
+					return new DeleteResponse().forValue(false);
 				InstructionalOffering offering = reservation.getInstructionalOffering();
 				offering.getReservations().remove(reservation);
 				hibSession.remove(reservation);
@@ -76,7 +76,7 @@ public class DeleteBackend extends ReservationBackend implements GwtRpcImplement
 			} finally {
 				hibSession.close();
 			}
-			return new DeleteResponse(true);
+			return new DeleteResponse().forValue(true);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

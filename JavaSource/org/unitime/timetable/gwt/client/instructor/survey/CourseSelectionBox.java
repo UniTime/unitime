@@ -37,6 +37,7 @@ import org.unitime.timetable.gwt.client.widgets.CourseSelectionEvent;
 import org.unitime.timetable.gwt.client.widgets.CourseSelectionHandler;
 import org.unitime.timetable.gwt.client.widgets.CourseSelectionSuggestBox;
 import org.unitime.timetable.gwt.client.widgets.DataProvider;
+import org.unitime.timetable.gwt.client.widgets.DataProvider.AbstractDateProvider;
 import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
 import org.unitime.timetable.gwt.command.client.GwtRpcService;
 import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
@@ -89,19 +90,10 @@ public class CourseSelectionBox extends CourseSelectionSuggestBox {
 					}
 				});
 				CourseFinderDetails details = new CourseFinderDetails();
-				details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+				details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, CourseDetail>(){
 					@Override
-					public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-						RPC.execute(new InstructorSurveyInterface.RetrieveCourseDetail(iSessionId, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), source.getCourseId()), new AsyncCallback<CourseDetail>() {
-							@Override
-							public void onFailure(Throwable caught) {
-								callback.onFailure(caught);
-							}
-							@Override
-							public void onSuccess(CourseDetail result) {
-								callback.onSuccess(result.getDetail());
-							}
-						});
+					public void execute(CourseAssignment source, AsyncCallback<CourseDetail> callback) {
+						RPC.execute(new InstructorSurveyInterface.RetrieveCourseDetail(iSessionId, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), source.getCourseId()), callback);
 					}
 				});
 				CourseFinderClasses classes = new CourseFinderClasses(false);

@@ -163,7 +163,7 @@ public class CourseSelectionBoxBackend {
 			CourseOffering courseOffering = getCourse(request.getSessionId(), request.getCourse(), request.getCourseId());
 			if (courseOffering == null) throw new CurriculaException(MESSAGES.errorCourseDoesNotExist(request.getCourse()));
 			CourseDetailsProvider provider = Customization.CourseDetailsProvider.getProvider();
-			return new CourseDetail(provider.getDetails(
+			return new CourseDetail().forValue(provider.getDetails(
 					new AcademicSessionInfo(courseOffering.getSubjectArea().getSession()),
 					courseOffering.getSubjectAreaAbbv(), courseOffering.getCourseNbr()));
 		}

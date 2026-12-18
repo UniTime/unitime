@@ -283,7 +283,7 @@ public class SaveCurriculumBackend extends CurriculumBackend implements GwtRpcIm
 				tx.commit(); tx = null;
 
 				sLog.debug("Saved 1 curriculum (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-				return new SaveCurriculumResponse(c.getUniqueId());
+				return new SaveCurriculumResponse().forValue(c.getUniqueId());
 			} finally {
 				try {
 					if (tx != null && tx.isActive()) {

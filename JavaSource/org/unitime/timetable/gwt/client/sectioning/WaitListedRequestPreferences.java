@@ -33,7 +33,6 @@ import org.unitime.timetable.gwt.client.aria.AriaStatus;
 import org.unitime.timetable.gwt.client.aria.AriaTabBar;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderClasses;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderDetails;
-import org.unitime.timetable.gwt.client.widgets.DataProvider;
 import org.unitime.timetable.gwt.client.widgets.FocusableScrollPanel;
 import org.unitime.timetable.gwt.client.widgets.P;
 import org.unitime.timetable.gwt.client.widgets.SimpleForm;
@@ -43,11 +42,12 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeTable;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader;
 import org.unitime.timetable.gwt.client.widgets.CourseFinder.CourseFinderCourseDetails;
 import org.unitime.timetable.gwt.client.widgets.CourseFinder.ResponseEvent;
+import org.unitime.timetable.gwt.client.widgets.DataProvider.AbstractDateProvider;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.ClassAssignment;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.CodeLabel;
@@ -58,6 +58,12 @@ import org.unitime.timetable.gwt.shared.CourseRequestInterface.Request;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourseStatus;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSectioningContext;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetCoursesFromRequestRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetCoursesFromRequestResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsResponse;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.Scheduler;
@@ -91,7 +97,7 @@ import com.google.gwt.user.client.ui.Widget;
 public class WaitListedRequestPreferences extends UniTimeDialogBox implements HasValue<Request>, HasSelectionHandlers<Request>, KeyUpHandler {
 	protected static StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	protected static GwtMessages GWT_MSG = GWT.create(GwtMessages.class);
-	protected static SectioningServiceAsync sSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	protected static Logger sLogger = Logger.getLogger(WaitListedRequestPreferences.class.getName());
 	public static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
 	private static DateTimeFormat sDF = DateTimeFormat.getFormat(CONSTANTS.requestWaitListedDateFormat());
@@ -224,17 +230,17 @@ public class WaitListedRequestPreferences extends UniTimeDialogBox implements Ha
 		setWidget(iForm);
 		
 		CourseFinderDetails details = new CourseFinderDetails();
-		details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+		details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, RetrieveCourseDetailsResponse>() {
 			@Override
-			public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-				sSectioningService.retrieveCourseDetails(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+			public void execute(CourseAssignment source, AsyncCallback<RetrieveCourseDetailsResponse> callback) {
+				RPC.execute(new RetrieveCourseDetailsRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 			}
 		});
 		CourseFinderClasses classes = new CourseFinderClasses(true, null, null);
-		classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+		classes.setDataProvider(new AbstractDateProvider<ClassAssignmentInterface.CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>() {
 			@Override
-			public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-				sSectioningService.listClasses(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+			public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+				RPC.execute(new ListClassesRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 			}
 		});
 		setCourseDetails(classes, details);
@@ -475,13 +481,13 @@ public class WaitListedRequestPreferences extends UniTimeDialogBox implements Ha
 				}
 		}
 		
-		sSectioningService.getCoursesFromRequest(iContext, value, new AsyncCallback<Collection<CourseAssignment>>() {
+		RPC.execute(new GetCoursesFromRequestRequest(iContext, value), new AsyncCallback<GetCoursesFromRequestResponse>() {
 			@Override
-			public void onSuccess(Collection<CourseAssignment> result) {
+			public void onSuccess(GetCoursesFromRequestResponse result) {
 				iCourses.clearTable(1);
 				boolean hasCredit = false, hasNote = false, hasWaitList = false;
 				int selectLineIndex = 1;
-				for (final CourseAssignment record: result) {
+				for (final CourseAssignment record: result.getValue()) {
 					List<Widget> line = new ArrayList<Widget>();
 					line.add(new Label(record.getSubject(), false));
 					line.add(new Label(record.getCourseNbr(), false));
@@ -536,7 +542,7 @@ public class WaitListedRequestPreferences extends UniTimeDialogBox implements Ha
 				if (fireEvents)
 					ValueChangeEvent.fire(WaitListedRequestPreferences.this, getValue());
 				updateCourseDetails();
-				ResponseEvent.fire(WaitListedRequestPreferences.this, !result.isEmpty());
+				ResponseEvent.fire(WaitListedRequestPreferences.this, !result.getValue().isEmpty());
 			}
 			
 			@Override

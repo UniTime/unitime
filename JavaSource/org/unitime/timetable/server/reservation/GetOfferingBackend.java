@@ -43,7 +43,7 @@ public class GetOfferingBackend extends ReservationBackend implements GwtRpcImpl
 			try {
 				InstructionalOffering io = InstructionalOfferingDAO.getInstance().get(offeringId, hibSession);
 				if (io == null) { throw new ReservationException(MESSAGES.errorOfferingDoesNotExist(offeringId == null ? "null" : offeringId.toString())); }
-				return new GetOfferingResponse(convert(io, courseId, context, hibSession));
+				return new GetOfferingResponse().forValue(convert(io, courseId, context, hibSession));
 			} finally {
 				hibSession.close();
 			}

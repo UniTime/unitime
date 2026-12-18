@@ -52,7 +52,7 @@ public class LoadMajorsBackend extends CurriculumBackend implements GwtRpcImplem
 			org.hibernate.Session hibSession = CurriculumDAO.getInstance().getSession();
 			try {
 				AcademicArea area = AcademicAreaDAO.getInstance().get(academicAreaId, hibSession);
-				if (area == null) return new LoadMajorsResponse(results);
+				if (area == null) return new LoadMajorsResponse().forValue(results);
 				TreeSet<PosMajor> majors = new TreeSet<PosMajor>(new Comparator<PosMajor>() {
 					public int compare(PosMajor m1, PosMajor m2) {
 						int cmp = m1.getName().compareToIgnoreCase(m2.getName());
@@ -81,7 +81,7 @@ public class LoadMajorsBackend extends CurriculumBackend implements GwtRpcImplem
 				hibSession.close();
 			}
 			sLog.debug("Loaded " + results.size() + " majors (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new LoadMajorsResponse(results);
+			return new LoadMajorsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

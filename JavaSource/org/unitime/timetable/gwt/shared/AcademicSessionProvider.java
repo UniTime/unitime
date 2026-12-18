@@ -21,8 +21,9 @@ package org.unitime.timetable.gwt.shared;
 
 import java.util.Date;
 
+import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
+
 import com.google.gwt.user.client.rpc.AsyncCallback;
-import com.google.gwt.user.client.rpc.IsSerializable;
 
 /**
  * @author Tomas Muller
@@ -46,7 +47,7 @@ public interface AcademicSessionProvider {
 	
 	public void selectSession(Long sessionId, AsyncCallback<Boolean> callback);
 	
-	public static class AcademicSessionInfo implements IsSerializable, Comparable<AcademicSessionInfo> {
+	public static class AcademicSessionInfo implements GwtRpcResponse, Comparable<AcademicSessionInfo> {
 		private Long iSessionId;
 		private String iYear, iTerm, iInitiative, iCampus, iName;
 		private String iExternalTerm, iExternalCampus;

@@ -31,6 +31,6 @@ public class CanEditProjectionRulesBackend extends CurriculumBackend implements 
 	@Override
 	@PreAuthorize("checkPermission('CurriculumProjectionRulesEdit')")
 	public CanEditProjectionRulesResponse execute(CanEditProjectionRulesRequest request, SessionContext context) {
-		return new CanEditProjectionRulesResponse(true);
+		return new CanEditProjectionRulesResponse().forValue(true);
 	}
 }

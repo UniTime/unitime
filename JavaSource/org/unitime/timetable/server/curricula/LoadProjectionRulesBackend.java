@@ -145,7 +145,7 @@ public class LoadProjectionRulesBackend extends CurriculumBackend implements Gwt
 				hibSession.close();
 			}
 			sLog.debug("Curriculum projection rules loaded (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new LoadProjectionRulesResponse(rules);
+			return new LoadProjectionRulesResponse().forValue(rules);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

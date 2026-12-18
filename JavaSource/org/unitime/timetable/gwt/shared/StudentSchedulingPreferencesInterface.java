@@ -22,12 +22,14 @@ package org.unitime.timetable.gwt.shared;
 import java.io.Serializable;
 import java.util.Date;
 
+import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
+
 import com.google.gwt.user.client.rpc.IsSerializable;
 
 /**
  * @author Tomas Muller
  */
-public class StudentSchedulingPreferencesInterface implements IsSerializable, Serializable {
+public class StudentSchedulingPreferencesInterface implements GwtRpcResponse, Serializable {
 	private static final long serialVersionUID = 1L;
 	private ClassModality iClassModality = ClassModality.DiscouragedOnline;
 	private ScheduleGaps iScheduleGaps = ScheduleGaps.NoPreference;

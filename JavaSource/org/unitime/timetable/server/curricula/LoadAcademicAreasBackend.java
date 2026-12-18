@@ -31,6 +31,6 @@ public class LoadAcademicAreasBackend extends CurriculumBackend implements GwtRp
 	@Override
 	@PreAuthorize("checkPermission('CurriculumView')")
 	public LoadAcademicAreasResponse execute(LoadAcademicAreasRequest request, SessionContext context) {
-		return new LoadAcademicAreasResponse(loadAcademicAreas(getAcademicSessionId(context)));
+		return new LoadAcademicAreasResponse().forValue(loadAcademicAreas(getAcademicSessionId(context)));
 	}
 }

@@ -31,6 +31,7 @@ import java.util.TreeSet;
 
 import org.unitime.timetable.gwt.client.instructor.InstructorAvailabilityWidget.InstructorAvailabilityModel;
 import org.unitime.timetable.gwt.command.client.GwtRpcRequest;
+import org.unitime.timetable.gwt.command.client.GwtRpcResp;
 import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
 import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
 import org.unitime.timetable.gwt.command.client.GwtRpcResponseNull;
@@ -1031,15 +1032,7 @@ public class InstructorSurveyInterface implements IsSerializable {
 		public void setLimit(Integer limit) { iLimit = limit; }
 	}
 	
-	public static class CourseDetail implements GwtRpcResponse {
-		private String iDetail;
-		
-		public CourseDetail() {}
-		public CourseDetail(String detail) { iDetail = detail; }
-		
-		public String getDetail() { return iDetail; }
-		public void setDetail(String detail) { iDetail = detail; }
-	}
+	public static class CourseDetail extends GwtRpcResp<String> {}
 	
 	public static class RetrieveCourseDetail implements GwtRpcRequest<CourseDetail> {
 		private Long iSessionId;

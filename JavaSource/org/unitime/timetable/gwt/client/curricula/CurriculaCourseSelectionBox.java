@@ -30,6 +30,7 @@ import org.unitime.timetable.gwt.client.widgets.CourseFinderDialog;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderFactory;
 import org.unitime.timetable.gwt.client.widgets.CourseSelectionSuggestBox;
 import org.unitime.timetable.gwt.client.widgets.DataProvider;
+import org.unitime.timetable.gwt.client.widgets.DataProvider.AbstractDateProvider;
 import org.unitime.timetable.gwt.command.client.GwtRpcService;
 import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.shared.CurriculumInterface;
@@ -65,67 +66,31 @@ public class CurriculaCourseSelectionBox extends CourseSelectionSuggestBox {
 			public CourseFinder createCourseFinder() {
 				CourseFinder finder = new CourseFinderDialog();
 				CourseFinderCourses courses = new CourseFinderCourses();
-				courses.setDataProvider(new DataProvider<String, Collection<CourseAssignment>>() {
+				courses.setDataProvider(new AbstractDateProvider<String, Collection<CourseAssignment>, ListCourseOfferingsResponse>() {
 					@Override
-					public void getData(final String source, final AsyncCallback<Collection<CourseAssignment>> callback) {
-						RPC.execute(new ListCourseOfferingsRequest(source, null, includeNotOffered, checkDepartment), new AsyncCallback<ListCourseOfferingsResponse>() {
-							@Override
-							public void onFailure(Throwable error) {
-								callback.onFailure(error);
-							}
-							@Override
-							public void onSuccess(ListCourseOfferingsResponse response) {
-								callback.onSuccess(response.getValue());
-							}
-						});
+					public void execute(String source, AsyncCallback<ListCourseOfferingsResponse> callback) {
+						RPC.execute(new ListCourseOfferingsRequest(source, null, includeNotOffered, checkDepartment), callback);
 					}
 				});
 				CourseFinderDetails details = new CourseFinderDetails();
-				details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+				details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, RetrieveCourseDetailsResponse>(){
 					@Override
-					public void getData(final CourseAssignment source, final AsyncCallback<String> callback) {
-						RPC.execute(new RetrieveCourseDetailsRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), new AsyncCallback<RetrieveCourseDetailsResponse>() {
-							@Override
-							public void onFailure(Throwable error) {
-								callback.onFailure(error);
-							}
-							@Override
-							public void onSuccess(RetrieveCourseDetailsResponse response) {
-								callback.onSuccess(response.getValue());
-							}
-						});
+					public void execute(CourseAssignment source, AsyncCallback<RetrieveCourseDetailsResponse> callback) {
+						RPC.execute(new RetrieveCourseDetailsRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 					}
 				});
 				CourseFinderClasses classes = new CourseFinderClasses(false);
-				classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+				classes.setDataProvider(new AbstractDateProvider<CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>(){
 					@Override
-					public void getData(final CourseAssignment source, final AsyncCallback<Collection<ClassAssignment>> callback) {
-						RPC.execute(new ListClassesRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), new AsyncCallback<ListClassesResponse>() {
-							@Override
-							public void onFailure(Throwable error) {
-								callback.onFailure(error);
-							}
-							@Override
-							public void onSuccess(ListClassesResponse response) {
-								callback.onSuccess(response.getValue());
-							}
-						});
+					public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+						RPC.execute(new ListClassesRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 					}
 				});
 				CourseFinderCurricula curricula = new CourseFinderCurricula();
-				curricula.setDataProvider(new DataProvider<CourseAssignment, TreeSet<CurriculumInterface>>() {
+				curricula.setDataProvider(new AbstractDateProvider<CourseAssignment, TreeSet<CurriculumInterface>, FindCurriculaForACourseResponse>(){
 					@Override
-					public void getData(final CourseAssignment source, final AsyncCallback<TreeSet<CurriculumInterface>> callback) {
-						RPC.execute(new FindCurriculaForACourseRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), new AsyncCallback<FindCurriculaForACourseResponse>() {
-							@Override
-							public void onFailure(Throwable error) {
-								callback.onFailure(error);
-							}
-							@Override
-							public void onSuccess(FindCurriculaForACourseResponse response) {
-								callback.onSuccess(response.getValue());
-							}
-						});
+					public void execute(CourseAssignment source, AsyncCallback<FindCurriculaForACourseResponse> callback) {
+						RPC.execute(new FindCurriculaForACourseRequest(source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 					}
 				});
 				courses.setCourseDetails(details, classes, curricula);				
@@ -133,21 +98,11 @@ public class CurriculaCourseSelectionBox extends CourseSelectionSuggestBox {
 				return finder;
 			}
 		});
-				
 
-		setSuggestions(new DataProvider<String, Collection<CourseAssignment>>() {
+		setSuggestions(new AbstractDateProvider<String, Collection<CourseAssignment>, ListCourseOfferingsResponse>(){
 			@Override
-			public void getData(final String source, final AsyncCallback<Collection<CourseAssignment>> callback) {
-				RPC.execute(new ListCourseOfferingsRequest(source, 20, includeNotOffered, checkDepartment), new AsyncCallback<ListCourseOfferingsResponse>() {
-					@Override
-					public void onFailure(Throwable error) {
-						callback.onFailure(error);
-					}
-					@Override
-					public void onSuccess(ListCourseOfferingsResponse response) {
-						callback.onSuccess(response.getValue());
-					}
-				});
+			public void execute(String source, AsyncCallback<ListCourseOfferingsResponse> callback) {
+				RPC.execute(new ListCourseOfferingsRequest(source, 20, includeNotOffered, checkDepartment), callback);
 			}
 		});
 	}

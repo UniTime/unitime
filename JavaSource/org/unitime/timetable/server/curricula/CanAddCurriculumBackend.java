@@ -31,6 +31,6 @@ public class CanAddCurriculumBackend extends CurriculumBackend implements GwtRpc
 	@Override
 	@PreAuthorize("checkPermission('CurriculumAdd') and checkPermission('CurriculumView')")
 	public CanAddCurriculumResponse execute(CanAddCurriculumRequest request, SessionContext context) {
-		return new CanAddCurriculumResponse(true);
+		return new CanAddCurriculumResponse().forValue(true);
 	}
 }

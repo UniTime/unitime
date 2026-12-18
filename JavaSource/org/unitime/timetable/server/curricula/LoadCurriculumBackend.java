@@ -361,7 +361,7 @@ public class LoadCurriculumBackend extends CurriculumBackend implements GwtRpcIm
 				if (ch != null) curriculumIfc.setLastChange(ch.getShortLabel());
 				
 				sLog.debug("Loaded 1 curriculum (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-				return new LoadCurriculumResponse(curriculumIfc);
+				return new LoadCurriculumResponse().forValue(curriculumIfc);
 			} finally {
 				hibSession.close();
 			}

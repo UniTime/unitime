@@ -98,7 +98,7 @@ public class GetCurriculaBackend extends ReservationBackend implements GwtRpcImp
 				hibSession.close();
 			}
 			Collections.sort(results);
-			return new GetCurriculaResponse(results);
+			return new GetCurriculaResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

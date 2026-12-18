@@ -99,7 +99,7 @@ public class GetAreasBackend extends ReservationBackend implements GwtRpcImpleme
 			} finally {
 				hibSession.close();
 			}
-			return new GetAreasResponse(results);
+			return new GetAreasResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

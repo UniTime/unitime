@@ -141,7 +141,7 @@ public class ListClassesBackend extends CurriculumBackend implements GwtRpcImple
 				hibSession.close();
 			}
 			sLog.debug("Found " + results.size() + " classes (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new ListClassesResponse(results);
+			return new ListClassesResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

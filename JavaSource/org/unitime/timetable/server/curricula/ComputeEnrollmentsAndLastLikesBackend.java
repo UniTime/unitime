@@ -56,7 +56,7 @@ public class ComputeEnrollmentsAndLastLikesBackend extends CurriculumBackend imp
 			boolean multipleMajors = request.getMultipleMajors();
 			sLog.debug("computeEnrollmentsAndLastLikes(acadAreaId=" + acadAreaId + ", majors=" + majors + ")");
 			Long s0 = System.currentTimeMillis();
-			if (acadAreaId == null) return new ComputeEnrollmentsAndLastLikesResponse(new HashMap<String, CurriculumStudentsInterface[]>());
+			if (acadAreaId == null) return new ComputeEnrollmentsAndLastLikesResponse().forValue(new HashMap<String, CurriculumStudentsInterface[]>());
 			Hashtable<Long, Integer> classificationIndex = new Hashtable<Long, Integer>();
 			int idx = 0;
 			Long sessionId = getAcademicSessionId(context);
@@ -147,7 +147,7 @@ public class ComputeEnrollmentsAndLastLikesBackend extends CurriculumBackend imp
 				hibSession.close();
 			}
 			sLog.debug("Found " + results.size() + " courses with enrollments/last-like data (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-			return new ComputeEnrollmentsAndLastLikesResponse(results);
+			return new ComputeEnrollmentsAndLastLikesResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

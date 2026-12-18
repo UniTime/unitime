@@ -34,7 +34,7 @@ public class FindCurriculaForACourseBackend extends CurriculumBackend implements
 	@PreAuthorize("checkPermission('CurriculumView') or checkPermission('Reservations')")
 	public FindCurriculaForACourseResponse execute(FindCurriculaForACourseRequest request, SessionContext context) {
 		try {
-			return new FindCurriculaForACourseResponse(findCurriculaForACourse(request.getCourseName(), getAcademicSessionId(context)));
+			return new FindCurriculaForACourseResponse().forValue(findCurriculaForACourse(request.getCourseName(), getAcademicSessionId(context)));
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (CurriculaException e) {

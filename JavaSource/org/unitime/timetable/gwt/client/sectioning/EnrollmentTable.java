@@ -47,11 +47,11 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeTable.HasColSpan;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.HasStyleName;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.HasVerticalCellAlignment;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader.Operation;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.Conflict;
@@ -64,6 +64,28 @@ import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.EligibilityChe
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentStatusInfos;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.WaitListMode;
 import org.unitime.timetable.gwt.shared.ReservationInterface;
+import org.unitime.timetable.gwt.shared.SectioningServices.ApproveEnrollmentsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ApproveEnrollmentsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.CanApproveRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.CanApproveResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeCriticalOverrideRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeCriticalOverrideResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeLogRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ChangeLogResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogMessageRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogMessageResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogTextsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetChangeLogTextsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetEnrollmentRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListEnrollmentsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListEnrollmentsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.LogInRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LogInResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.LookupStudentRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RejectEnrollmentsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RejectEnrollmentsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.SendEmailRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SendEmailResponse;
 import org.unitime.timetable.gwt.shared.UserAuthenticationProvider;
 
 import com.google.gwt.aria.client.Id;
@@ -115,12 +137,11 @@ public class EnrollmentTable extends Composite {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final StudentSectioningResources RESOURCES =  GWT.create(StudentSectioningResources.class);
 	public static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	private static DateTimeFormat sDF = DateTimeFormat.getFormat(CONSTANTS.requestDateFormat());
 	private static DateTimeFormat sTSF = DateTimeFormat.getFormat(CONSTANTS.timeStampFormat());
 	private static NumberFormat sNF = NumberFormat.getFormat(CONSTANTS.executionTimeFormat());
 	private Long iOfferingId = null;
-
-	protected static final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
 	
 	private SimpleForm iEnrollmentPanel;
 	private UniTimeTable<ClassAssignmentInterface.Enrollment> iEnrollments;
@@ -147,7 +168,16 @@ public class EnrollmentTable extends Composite {
 		iStudentSchedule = new StudentSchedule(online) {
 			@Override
 			protected void setCritical(Long studentId, Request request, Integer critical, final AsyncCallback<Integer> callback) {
-				iSectioningService.changeCriticalOverride(studentId, request.getRequestedCourse(0).getCourseId(), critical, callback);
+				RPC.execute(new ChangeCriticalOverrideRequest(studentId, request.getRequestedCourse(0).getCourseId(), critical), new AsyncCallback<ChangeCriticalOverrideResponse>() {
+					@Override
+					public void onFailure(Throwable t) {
+						callback.onFailure(t);
+					}
+					@Override
+					public void onSuccess(ChangeCriticalOverrideResponse response) {
+						callback.onSuccess(response.getValue());
+					}
+				});
 			}
 		};
 		iShowFilter = showFilter;
@@ -271,7 +301,7 @@ public class EnrollmentTable extends Composite {
 	public void setAdvisorRecommendations(boolean acr) { iACR = acr; }
 	
 	public void showStudentSchedule(final Long studentId) {
-		iSectioningService.lookupStudent(iOnline, studentId, new AsyncCallback<ClassAssignmentInterface.Student>() {
+		RPC.execute(new LookupStudentRequest(iOnline, studentId), new AsyncCallback<ClassAssignmentInterface.Student>() {
 			@Override
 			public void onSuccess(final Student student) {
 				LoadingWidget.getInstance().show(MESSAGES.pleaseWait());
@@ -295,7 +325,7 @@ public class EnrollmentTable extends Composite {
 	}
 	
 	public void showStudentSchedule(final ClassAssignmentInterface.Student student, final AsyncCallback<Boolean> callback) {
-		iSectioningService.getEnrollment(iOnline, student.getId(), new AsyncCallback<ClassAssignmentInterface>() {
+		RPC.execute(new GetEnrollmentRequest(iOnline, student.getId()), new AsyncCallback<ClassAssignmentInterface>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				callback.onFailure(caught);
@@ -416,18 +446,18 @@ public class EnrollmentTable extends Composite {
 							dialog.sendStudentEmail(new Command() {
 								@Override
 								public void execute() {
-									iSectioningService.sendEmail(student.getSessionId(), student.getId(),
+									RPC.execute(new SendEmailRequest(student.getSessionId(), student.getId(),
 											dialog.getSubject(), dialog.getMessage(), dialog.getCC(),
 											dialog.getIncludeCourseRequests(), iOnline && dialog.getIncludeClassSchedule(), dialog.getIncludeAdvisorRequests(),
 											dialog.isOptionalEmailToggle(),
-											"user-enrollments",
-											new AsyncCallback<Boolean>() {
+											"user-enrollments"),
+											new AsyncCallback<SendEmailResponse>() {
 												@Override
 												public void onFailure(Throwable caught) {
 													UniTimeNotifications.error(MESSAGES.advisorRequestsEmailFailed(caught.getMessage()), caught);
 												}
 												@Override
-												public void onSuccess(Boolean result) {
+												public void onSuccess(SendEmailResponse result) {
 													UniTimeNotifications.info(MESSAGES.advisorRequestsEmailSent());
 												}
 									});
@@ -506,13 +536,13 @@ public class EnrollmentTable extends Composite {
 		
 		final StudentSectioningWidget widget = new StudentSectioningWidget(online, session, user, StudentSectioningPage.Mode.SECTIONING, false);
 		
-		iSectioningService.logIn(online ? "LOOKUP" : "BATCH", online ? student.getExternalId() : String.valueOf(student.getId()), null, new AsyncCallback<String>() {
+		RPC.execute(new LogInRequest(online ? "LOOKUP" : "BATCH", online ? student.getExternalId() : String.valueOf(student.getId()), null), new AsyncCallback<LogInResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				callback.onFailure(caught);
 			}
 			@Override
-			public void onSuccess(String result) {
+			public void onSuccess(LogInResponse result) {
 				widget.checkEligibility(new AsyncCallback<EligibilityCheck>() {
 
 					@Override
@@ -574,13 +604,13 @@ public class EnrollmentTable extends Composite {
 		
 		final StudentSectioningWidget widget = new StudentSectioningWidget(online, session, user, StudentSectioningPage.Mode.REQUESTS, false);
 		
-		iSectioningService.logIn(online ? "LOOKUP" : "BATCH", online ? student.getExternalId() : String.valueOf(student.getId()), null, new AsyncCallback<String>() {
+		RPC.execute(new LogInRequest(online ? "LOOKUP" : "BATCH", online ? student.getExternalId() : String.valueOf(student.getId()), null), new AsyncCallback<LogInResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				callback.onFailure(caught);
 			}
 			@Override
-			public void onSuccess(String result) {
+			public void onSuccess(LogInResponse result) {
 				widget.checkEligibility(new AsyncCallback<EligibilityCheck>() {
 
 					@Override
@@ -610,14 +640,14 @@ public class EnrollmentTable extends Composite {
 	}
 	
 	public static void showChangeLog(final ClassAssignmentInterface.Student student, final AsyncCallback<Boolean> callback) {
-		iSectioningService.changeLog("id:" + student.getExternalId(), new AsyncCallback<List<ClassAssignmentInterface.SectioningAction>>() {
+		RPC.execute(new ChangeLogRequest("id:" + student.getExternalId()), new AsyncCallback<ChangeLogResponse>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				callback.onFailure(caught);
 			}
 			@Override
-			public void onSuccess(List<ClassAssignmentInterface.SectioningAction> logs) {
-				if (logs == null || logs.isEmpty()) {
+			public void onSuccess(ChangeLogResponse logs) {
+				if (logs == null || logs.getValue() == null || logs.getValue().isEmpty()) {
 					callback.onSuccess(false);
 					return;
 				}
@@ -630,11 +660,11 @@ public class EnrollmentTable extends Composite {
 					public void onMouseClick(TableEvent<SectioningAction> event) {
 						if (event.getData() != null) {
 							LoadingWidget.getInstance().show(MESSAGES.loadingChangeLogMessage());
-							iSectioningService.getChangeLogMessage(event.getData().getLogId(), new AsyncCallback<String>() {
+							RPC.execute(new GetChangeLogMessageRequest(event.getData().getLogId()), new AsyncCallback<GetChangeLogMessageResponse>() {
 								@Override
-								public void onSuccess(String message) {
+								public void onSuccess(GetChangeLogMessageResponse message) {
 									LoadingWidget.getInstance().hide();
-									final HTML widget = new HTML(message);
+									final HTML widget = new HTML(message.getValue());
 									final ScrollPanel scroll = new ScrollPanel(widget);
 									scroll.setHeight(((int)(0.8 * Window.getClientHeight())) + "px");
 									scroll.setStyleName("unitime-ScrollPanel");
@@ -682,7 +712,7 @@ public class EnrollmentTable extends Composite {
 						new UniTimeTableHeader(MESSAGES.colUser()),
 						new UniTimeTableHeader(MESSAGES.colMessage()));
 				
-				for (ClassAssignmentInterface.SectioningAction log: logs) {
+				for (ClassAssignmentInterface.SectioningAction log: logs.getValue()) {
 					HTML message = new HTML(log.getMessage() == null ? "" : log.getMessage());
 					message.getElement().getStyle().setWhiteSpace(WhiteSpace.PRE_WRAP);
 					table.addRow(log,
@@ -696,10 +726,10 @@ public class EnrollmentTable extends Composite {
 					id2message.put(log.getLogId(), message);
 				}
 				if (!id2message.isEmpty()) {
-					iSectioningService.getChangeLogTexts(new ArrayList<Long>(id2message.keySet()), new AsyncCallback<Map<Long,String>>() {
+					RPC.execute(new GetChangeLogTextsRequest(new ArrayList<Long>(id2message.keySet())), new AsyncCallback<GetChangeLogTextsResponse>() {
 						@Override
-						public void onSuccess(Map<Long, String> result) {
-							for (Map.Entry<Long, String> e: result.entrySet()) {
+						public void onSuccess(GetChangeLogTextsResponse result) {
+							for (Map.Entry<Long, String> e: result.getValue().entrySet()) {
 								HTML html = id2message.get(e.getKey());
 								if (html != null) html.setHTML(e.getValue());
 							}
@@ -745,14 +775,15 @@ public class EnrollmentTable extends Composite {
 		iHeader.setEnabled("approve", false);
 		iHeader.setEnabled("reject", false);
 		if (iOfferingId != null) {
-			iSectioningService.canApprove(iOfferingId, new AsyncCallback<List<Long>>() {
+			RPC.execute(new CanApproveRequest(iOfferingId), new AsyncCallback<CanApproveResponse>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					iHeader.setErrorMessage(MESSAGES.failedToLoadEnrollments(caught.getMessage()));
 				}
 				@Override
-				public void onSuccess(final List<Long> courseIdsToApprove) {
-					iSectioningService.listEnrollments(iOfferingId, new AsyncCallback<List<ClassAssignmentInterface.Enrollment>>() {
+				public void onSuccess(CanApproveResponse response) {
+					final List<Long> courseIdsToApprove = response.getValue();
+					RPC.execute(new ListEnrollmentsRequest(iOfferingId), new AsyncCallback<ListEnrollmentsResponse>() {
 						@Override
 						public void onFailure(Throwable caught) {
 							iHeader.setErrorMessage(MESSAGES.failedToLoadEnrollments(caught.getMessage()));
@@ -760,14 +791,14 @@ public class EnrollmentTable extends Composite {
 							SectioningCookie.getInstance().setEnrollmentCoursesDetails(false);
 						}
 						@Override
-						public void onSuccess(List<ClassAssignmentInterface.Enrollment> result) {
-							if (result.isEmpty()) {
+						public void onSuccess(ListEnrollmentsResponse result) {
+							if (result.getValue() == null || result.getValue().isEmpty()) {
 								iHeader.setMessage(iOfferingId >= 0 ? MESSAGES.offeringHasNoEnrollments() : MESSAGES.classHasNoEnrollments());
 								iHeader.setCollapsible(null);
 							} else {
 								iHeader.clearMessage();
 								iHeader.setCollapsible(true);
-								populate(result, courseIdsToApprove);
+								populate(result.getValue(), courseIdsToApprove);
 								if (iEnrollments.getRowCount() > 2) {
 									for (int row = 1; row < iEnrollments.getRowCount() - 1; row++) {
 										iEnrollments.getRowFormatter().setVisible(row, SectioningCookie.getInstance().getEnrollmentCoursesDetails());
@@ -1283,11 +1314,11 @@ public class EnrollmentTable extends Composite {
 							studentIds.add(iEnrollments.getData(row).getStudent().getId());
 					}
 					iHeader.showLoading();
-					iSectioningService.approveEnrollments(iOfferingId, studentIds, new AsyncCallback<String>() {
+					RPC.execute(new ApproveEnrollmentsRequest(iOfferingId, studentIds), new AsyncCallback<ApproveEnrollmentsResponse>() {
 						@Override
-						public void onSuccess(String result) {
+						public void onSuccess(ApproveEnrollmentsResponse result) {
 							iHeader.clearMessage();
-							String[] approval = result.split(":");
+							String[] approval = result.getValue().split(":");
 							for (int row = 0; row < iEnrollments.getRowCount(); row++) {
 								Widget w = iEnrollments.getWidget(row, iEnrollments.getCellCount(row) - 1);
 								if (w instanceof CheckBox && ((CheckBox)w).getValue())
@@ -1333,9 +1364,9 @@ public class EnrollmentTable extends Composite {
 							studentIds.add(iEnrollments.getData(row).getStudent().getId());
 					}
 					iHeader.showLoading();
-					iSectioningService.rejectEnrollments(iOfferingId, studentIds, new AsyncCallback<Boolean>() {
+					RPC.execute(new RejectEnrollmentsRequest(iOfferingId, studentIds), new AsyncCallback<RejectEnrollmentsResponse>() {
 						@Override
-						public void onSuccess(Boolean result) {
+						public void onSuccess(RejectEnrollmentsResponse result) {
 							iHeader.clearMessage();
 							for (int row = 0; row < iEnrollments.getRowCount(); ) {
 								Widget w = iEnrollments.getWidget(row, iEnrollments.getCellCount(row) - 1);

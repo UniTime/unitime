@@ -31,6 +31,6 @@ public class IsAdminBackend extends CurriculumBackend implements GwtRpcImplement
 	@Override
 	@PreAuthorize("checkPermission('CurriculumAdmin') and checkPermission('CurriculumView')")
 	public IsAdminResponse execute(IsAdminRequest request, SessionContext context) {
-		return new IsAdminResponse(true);
+		return new IsAdminResponse().forValue(true);
 	}
 }

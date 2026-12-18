@@ -28,14 +28,16 @@ import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
 import org.unitime.timetable.gwt.client.widgets.SimpleForm;
 import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.WebTable;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.CourseAssignment;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.Student;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetEnrollmentRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LookupStudentRequest;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.dom.client.Style.Unit;
@@ -54,7 +56,7 @@ public class StudentScheduleTable extends Composite {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final StudentSectioningResources RESOURCES =  GWT.create(StudentSectioningResources.class);
 	public static final GwtConstants CONSTANTS = GWT.create(GwtConstants.class);
-	protected static final SectioningServiceAsync sSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	private boolean iOnline;
 	
 	private SimpleForm iPanel;
@@ -153,7 +155,7 @@ public class StudentScheduleTable extends Composite {
 		String studentId = panel.getElement().getInnerText().trim();
 		panel.getElement().setInnerText(null);
 		panel.add(this);
-		sSectioningService.lookupStudent(iOnline, studentId, new AsyncCallback<ClassAssignmentInterface.Student>() {
+		RPC.execute(new LookupStudentRequest(iOnline, studentId), new AsyncCallback<ClassAssignmentInterface.Student>() {
 			@Override
 			public void onSuccess(Student result) {
 				if (result != null) {
@@ -175,7 +177,7 @@ public class StudentScheduleTable extends Composite {
 	
 	public StudentScheduleTable forStudent(final String studentId) {
 		iPanel.setVisible(false);
-		sSectioningService.lookupStudent(iOnline, studentId, new AsyncCallback<ClassAssignmentInterface.Student>() {
+		RPC.execute(new LookupStudentRequest(iOnline, studentId), new AsyncCallback<ClassAssignmentInterface.Student>() {
 			@Override
 			public void onSuccess(Student result) {
 				if (result != null) {
@@ -211,7 +213,7 @@ public class StudentScheduleTable extends Composite {
 	}
 	
 	public void refresh() {
-		sSectioningService.getEnrollment(iOnline, iStudent.getId(), new AsyncCallback<ClassAssignmentInterface>() {
+		RPC.execute(new GetEnrollmentRequest(iOnline, iStudent.getId()), new AsyncCallback<ClassAssignmentInterface>() {
 			@Override
 			public void onFailure(Throwable caught) {
 				iHeader.setErrorMessage(MESSAGES.failedToLoadEnrollments(caught.getMessage()));

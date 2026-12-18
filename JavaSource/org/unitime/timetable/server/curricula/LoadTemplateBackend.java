@@ -184,7 +184,7 @@ public class LoadTemplateBackend extends CurriculumBackend implements GwtRpcImpl
 				}
 				
 				sLog.debug("Computed 1 template (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-				return new LoadTemplateResponse(curriculumIfc);
+				return new LoadTemplateResponse().forValue(curriculumIfc);
 			} finally {
 				hibSession.close();
 			}

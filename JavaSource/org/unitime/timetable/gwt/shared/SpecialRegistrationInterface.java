@@ -32,6 +32,7 @@ import java.util.TreeSet;
 
 import org.unitime.timetable.gwt.command.client.GwtRpcRequest;
 import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
+import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.ClassAssignment;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.ErrorMessage;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
@@ -139,7 +140,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public ChangeRequestorNoteInterface getChangeRequestorNoteInterface() { return iChangeRequestorNote; }
 	}
 	
-	public static class SpecialRegistrationEligibilityRequest extends StudentSectioningContext implements IsSerializable, Serializable {
+	public static class SpecialRegistrationEligibilityRequest extends StudentSectioningContext implements GwtRpcRequest<SpecialRegistrationEligibilityResponse>, Serializable {
 		private static final long serialVersionUID = 1L;
 		private String iRequestId;
 		private Collection<ClassAssignmentInterface.ClassAssignment> iClassAssignments;
@@ -169,7 +170,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public ArrayList<ErrorMessage> getErrors() { return iErrors; }
 	}
 	
-	public static class SpecialRegistrationEligibilityResponse implements IsSerializable, Serializable {
+	public static class SpecialRegistrationEligibilityResponse implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private String iMessage;
 		private boolean iCanSubmit;
@@ -633,7 +634,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		}
 	}
 	
-	public static class SubmitSpecialRegistrationRequest extends StudentSectioningContext implements IsSerializable, Serializable {
+	public static class SubmitSpecialRegistrationRequest extends StudentSectioningContext implements GwtRpcRequest<SubmitSpecialRegistrationResponse>, Serializable {
 		private static final long serialVersionUID = 1L;
 		private String iRequestId;
 		private CourseRequestInterface iCourses;
@@ -683,7 +684,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public Float getCredit() { return iCredit; }
 	}
 	
-	public static class SubmitSpecialRegistrationResponse implements IsSerializable, Serializable {
+	public static class SubmitSpecialRegistrationResponse implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private String iRequestId;
 		private String iMessage;
@@ -730,7 +731,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public boolean isCancelledRequest(String requestId) { return iCancelledRequestIds != null && iCancelledRequestIds.contains(requestId); }
 	}
 	
-	public static class RetrieveAllSpecialRegistrationsRequest extends StudentSectioningContext implements IsSerializable, Serializable {
+	public static class RetrieveAllSpecialRegistrationsRequest extends StudentSectioningContext implements GwtRpcRequest<GwtRpcResponseList<RetrieveSpecialRegistrationResponse>>, Serializable {
 		private static final long serialVersionUID = 1L;
 		
 		public RetrieveAllSpecialRegistrationsRequest() {}
@@ -739,7 +740,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		}
 	}
 	
-	public static class CancelSpecialRegistrationRequest extends StudentSectioningContext implements IsSerializable, Serializable {
+	public static class CancelSpecialRegistrationRequest extends StudentSectioningContext implements GwtRpcRequest<CancelSpecialRegistrationResponse>, Serializable {
 		private static final long serialVersionUID = 1L;
 		private String iRequestId;
 		
@@ -752,7 +753,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public void setRequestId(String requestId) { iRequestId = requestId; }
 	}
 	
-	public static class CancelSpecialRegistrationResponse implements IsSerializable, Serializable {
+	public static class CancelSpecialRegistrationResponse implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private boolean iSuccess;
 		private String iMessage;
@@ -1162,7 +1163,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public boolean changeRequestorNote(RetrieveSpecialRegistrationResponse registration, String course, Long courseId);
 	}
 	
-	public static class UpdateSpecialRegistrationRequest extends StudentSectioningContext implements IsSerializable, Serializable {
+	public static class UpdateSpecialRegistrationRequest extends StudentSectioningContext implements GwtRpcRequest<UpdateSpecialRegistrationResponse>, Serializable {
 		private static final long serialVersionUID = 1L;
 		private String iRequestId;
 		private Long iCourseId;
@@ -1192,7 +1193,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public void setPreReg(boolean preReg) { iPreReg = preReg; }
 	}
 	
-	public static class UpdateSpecialRegistrationResponse implements IsSerializable, Serializable {
+	public static class UpdateSpecialRegistrationResponse implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private boolean iSuccess;
 		private String iMessage;
@@ -1245,7 +1246,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		}
 	}
 	
-	public static class VariableTitleCourseInfo implements IsSerializable, Serializable, Suggestion, Comparable<VariableTitleCourseInfo>  {
+	public static class VariableTitleCourseInfo implements GwtRpcResponse, Serializable, Suggestion, Comparable<VariableTitleCourseInfo>  {
 		private static final long serialVersionUID = 1L;
 		private String iTitle;
 		private String iSubject, iCourseNbr;
@@ -1352,7 +1353,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		}
 	}
 	
-	public static class VariableTitleCourseRequest extends StudentSectioningContext {
+	public static class VariableTitleCourseRequest extends StudentSectioningContext implements GwtRpcRequest<VariableTitleCourseResponse> {
 		private static final long serialVersionUID = 1L;
 		private VariableTitleCourseInfo iCourse;
 		private String iTitle;
@@ -1427,7 +1428,7 @@ public class SpecialRegistrationInterface implements IsSerializable, Serializabl
 		public void setCheckIfExists(boolean check) { iCheckIfExists = check; }
 	}
 	
-	public static class VariableTitleCourseResponse implements IsSerializable, Serializable {
+	public static class VariableTitleCourseResponse implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private RequestedCourse iCourse = null;
 		private List<RetrieveSpecialRegistrationResponse> iRequests = null;

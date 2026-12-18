@@ -20,7 +20,6 @@
 package org.unitime.timetable.gwt.client.sectioning;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -36,13 +35,16 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeConfirmationDialog;
 import org.unitime.timetable.gwt.client.widgets.UniTimeDialogBox;
 import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.UniTimeWidget;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.GradeMode;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSectioningContext;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetVariableTitleCourseRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListVariableTitleCoursesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListVariableTitleCoursesResponse;
 import org.unitime.timetable.gwt.shared.SpecialRegistrationInterface.InstructorInfo;
 import org.unitime.timetable.gwt.shared.SpecialRegistrationInterface.VariableTitleCourseInfo;
 import org.unitime.timetable.gwt.shared.SpecialRegistrationInterface.VariableTitleCourseRequest;
@@ -78,7 +80,7 @@ import com.google.gwt.user.client.ui.SuggestOracle.Suggestion;
 public class RequestVariableTitleCourseDialog extends UniTimeDialogBox {
 	protected static StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	protected static GwtMessages GWT_MSG = GWT.create(GwtMessages.class);
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	protected static Logger sLogger = Logger.getLogger(RequestVariableTitleCourseDialog.class.getName());
 	
 	private ScheduleStatus iStatus;
@@ -284,7 +286,7 @@ public class RequestVariableTitleCourseDialog extends UniTimeDialogBox {
 		} else {
 			if (iSelectedCourse != null && (iSelectedCourse.getCourseName().equalsIgnoreCase(course) || iSelectedCourse.getReplacementString().equalsIgnoreCase(course)))
 				return;
-			iSectioningService.getVariableTitleCourse(iContext, course, new AsyncCallback<VariableTitleCourseInfo>() {
+			RPC.execute(new GetVariableTitleCourseRequest(iContext, course), new AsyncCallback<VariableTitleCourseInfo>() {
 				@Override
 				public void onFailure(Throwable caught) {
 					iStatus.error(MESSAGES.exceptionGetVariableTitleCourseInfo(caught.getMessage()));
@@ -432,7 +434,7 @@ public class RequestVariableTitleCourseDialog extends UniTimeDialogBox {
 		if (iGradeMode.getItemCount() > 0)
 			request.setGradeModeCode(iGradeMode.getSelectedValue());
 		LoadingWidget.getInstance().show(MESSAGES.waitRequestVariableTitleCourse());
-		iSectioningService.requestVariableTitleCourse(request, new AsyncCallback<VariableTitleCourseResponse>() {
+		RPC.execute(request, new AsyncCallback<VariableTitleCourseResponse>() {
 			@Override
 			public void onSuccess(final VariableTitleCourseResponse response) {
 				LoadingWidget.getInstance().hide();
@@ -450,7 +452,7 @@ public class RequestVariableTitleCourseDialog extends UniTimeDialogBox {
 						public void execute() {
 							request.setCheckIfExists(false);
 							LoadingWidget.getInstance().show(MESSAGES.waitRequestVariableTitleCourse());
-							iSectioningService.requestVariableTitleCourse(request, new AsyncCallback<VariableTitleCourseResponse>() {
+							RPC.execute(request, new AsyncCallback<VariableTitleCourseResponse>() {
 								@Override
 								public void onSuccess(VariableTitleCourseResponse response) {
 									if (response.hasRequests())
@@ -509,11 +511,11 @@ public class RequestVariableTitleCourseDialog extends UniTimeDialogBox {
 		@Override
 		public void requestSuggestions(final Request request, final Callback callback) {
 			iTimer.cancel();
-			iSectioningService.listVariableTitleCourses(iContext, request.getQuery(), request.getLimit(), new AsyncCallback<Collection<VariableTitleCourseInfo>>() {
+			RPC.execute(new ListVariableTitleCoursesRequest(iContext, request.getQuery(), request.getLimit()), new AsyncCallback<ListVariableTitleCoursesResponse>() {
 				
 				@Override
-				public void onSuccess(Collection<VariableTitleCourseInfo> result) {
-					callback.onSuggestionsReady(request, new Response(result));
+				public void onSuccess(ListVariableTitleCoursesResponse result) {
+					callback.onSuggestionsReady(request, new Response(result.getValue()));
 				}
 				
 				@Override

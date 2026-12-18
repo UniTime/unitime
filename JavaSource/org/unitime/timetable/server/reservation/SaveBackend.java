@@ -237,7 +237,7 @@ public class SaveBackend extends ReservationBackend implements GwtRpcImplementat
 		                r.getInstructionalOffering().getDepartment());
 		        hibSession.flush();
 		        
-				return new SaveResponse(r.getUniqueId());
+				return new SaveResponse().forValue(r.getUniqueId());
 			} finally {
 				hibSession.close();
 			}

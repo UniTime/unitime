@@ -23,14 +23,15 @@ import org.unitime.timetable.gwt.client.aria.AriaButton;
 import org.unitime.timetable.gwt.client.aria.AriaDialogBox;
 import org.unitime.timetable.gwt.client.aria.AriaTextBox;
 import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.AcademicSessionProvider.AcademicSessionInfo;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.EligibilityCheck;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSectioningContext;
+import org.unitime.timetable.gwt.shared.SectioningServices.CheckEligibilityRequest;
 import org.unitime.timetable.gwt.shared.SectioningException;
 
 import com.google.gwt.core.client.GWT;
@@ -52,8 +53,7 @@ import com.google.gwt.user.client.ui.PopupPanel;
 public class PinDialog extends AriaDialogBox {
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
-	
-	private static final SectioningServiceAsync sSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	
 	private AriaTextBox iPin = null;
 	private AriaButton iButton = null, iCancel = null;
@@ -127,7 +127,7 @@ public class PinDialog extends AriaDialogBox {
 		iContext.setPin(iPin.getText());
 		hide();
 		LoadingWidget.getInstance().show(MESSAGES.waitEligibilityCheck());
-		sSectioningService.checkEligibility(iContext, new AsyncCallback<EligibilityCheck>() {
+		RPC.execute(new CheckEligibilityRequest(iContext), new AsyncCallback<EligibilityCheck>() {
 			
 			@Override
 			public void onSuccess(EligibilityCheck result) {

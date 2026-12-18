@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.unitime.timetable.gwt.command.client.GwtRpcResponse;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.Preference;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.GradeMode;
@@ -47,7 +48,7 @@ import com.google.gwt.user.client.rpc.IsSerializable;
 /**
  * @author Tomas Muller
  */
-public class ClassAssignmentInterface implements IsSerializable, Serializable {
+public class ClassAssignmentInterface implements GwtRpcResponse, Serializable {
 	private static final long serialVersionUID = 1L;
 	private ArrayList<CourseAssignment> iAssignments = new ArrayList<CourseAssignment>();
 	private ArrayList<String> iMessages = null;
@@ -892,7 +893,7 @@ public class ClassAssignmentInterface implements IsSerializable, Serializable {
 		public boolean isEmpty() { return iCode == null || iCode.isEmpty(); }
 	}
 	
-	public static class Student implements IsSerializable, Serializable {
+	public static class Student implements GwtRpcResponse, Serializable {
 		private static final long serialVersionUID = 1L;
 		private long iId;
 		private Long iSessionId = null;

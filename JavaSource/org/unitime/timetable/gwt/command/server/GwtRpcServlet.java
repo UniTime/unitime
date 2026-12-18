@@ -64,8 +64,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.google.gwt.user.client.rpc.IncompatibleRemoteServiceException;
 import com.google.gwt.user.client.rpc.IsSerializable;
 import com.google.gwt.user.client.rpc.RpcTokenException;
+import com.google.gwt.user.client.rpc.SerializationException;
 import com.google.gwt.user.server.rpc.jakarta.XsrfProtectedServiceServlet;
 
 /**
@@ -97,6 +99,10 @@ public class GwtRpcServlet extends XsrfProtectedServiceServlet implements GwtRpc
 	public void log(String msg, Throwable t) {
 		if (t == null) {
 			sLog.info(msg);
+		} else if (t instanceof SerializationException) {
+			sLog.debug(msg, t);
+		} else if (t instanceof IncompatibleRemoteServiceException) {
+			sLog.debug(msg, t);
 		} else if (t instanceof RpcTokenException) {
 			sLog.debug(msg, t);
 		} else {

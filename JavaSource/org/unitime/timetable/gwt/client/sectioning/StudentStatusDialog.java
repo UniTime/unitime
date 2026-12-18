@@ -19,7 +19,6 @@
 */
 package org.unitime.timetable.gwt.client.sectioning;
 
-import java.util.List;
 import java.util.Set;
 
 import org.unitime.timetable.gwt.client.page.UniTimeNotifications;
@@ -30,13 +29,15 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeDialogBox;
 import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTextBox;
 import org.unitime.timetable.gwt.client.widgets.WebTable;
+import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentStatusInfo;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentStatusInfos;
+import org.unitime.timetable.gwt.shared.SectioningServices.LookupApplicableStudentSectioningStatesRequest;
 
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ChangeEvent;
@@ -57,7 +58,7 @@ public class StudentStatusDialog extends UniTimeDialogBox{
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final StudentSectioningResources RESOURCES = GWT.create(StudentSectioningResources.class);
 	public static final GwtMessages GWT_MESSAGES = GWT.create(GwtMessages.class);
-	private final SectioningServiceAsync iSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	private UniTimeTextBox iSubject, iCC;
 	private CheckBox iCourseRequests, iClassSchedule, iAdvisorRequests;
 	private CheckBox iOptionalEmailToggle = null;
@@ -173,9 +174,9 @@ public class StudentStatusDialog extends UniTimeDialogBox{
 	protected void filterStatuses(Command callback) {
 		if (iConfirmation == null || iConfirmation.getStudentIds() == null)
 			return;
-		iSectioningService.lookupApplicableStudentSectioningStates(iConfirmation.getStudentIds(), new AsyncCallback<List<StudentStatusInfo>>() {
+		RPC.execute(new LookupApplicableStudentSectioningStatesRequest(iConfirmation.getStudentIds()), new AsyncCallback<GwtRpcResponseList<StudentStatusInfo>>() {
 			@Override
-			public void onSuccess(List<StudentStatusInfo> result) {
+			public void onSuccess(GwtRpcResponseList<StudentStatusInfo> result) {
 				iStatus.clear();
 				iStatus.addItem(MESSAGES.statusNoChange(), "-");
 				iStatus.setSelectedIndex(0);

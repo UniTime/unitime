@@ -32,7 +32,6 @@ import java.util.Set;
 import org.cpsolver.coursett.constraint.GroupConstraint;
 import org.cpsolver.coursett.constraint.IgnoreStudentConflictsConstraint;
 import org.unitime.timetable.defaults.ApplicationProperty;
-import org.unitime.timetable.gwt.server.SectioningServlet;
 import org.unitime.timetable.gwt.shared.SectioningException;
 import org.unitime.timetable.interfaces.ExternalClassNameHelperInterface.HasClassNamesCache;
 import org.unitime.timetable.interfaces.ExternalClassNameHelperInterface.HasGradableSubpart;
@@ -59,6 +58,7 @@ import org.unitime.timetable.onlinesectioning.model.XExpectations;
 import org.unitime.timetable.onlinesectioning.model.XOffering;
 import org.unitime.timetable.onlinesectioning.model.XStudent;
 import org.unitime.timetable.onlinesectioning.updates.ReloadAllData;
+import org.unitime.timetable.server.sectioning.services.SectioningBackend;
 
 /**
  * @author Tomas Muller
@@ -160,7 +160,7 @@ public class DatabaseServer extends AbstractLockingServer {
 
 	@Override
 	public XCourseId getCourse(String course) {
-		CourseOffering c = SectioningServlet.lookupCourse(getCurrentHelper().getHibSession(), getAcademicSession().getUniqueId(), null, course, null);
+		CourseOffering c = SectioningBackend.lookupCourse(getCurrentHelper().getHibSession(), getAcademicSession().getUniqueId(), null, course, null);
 		return c == null ? null : new XCourseId(c);
 	}
 

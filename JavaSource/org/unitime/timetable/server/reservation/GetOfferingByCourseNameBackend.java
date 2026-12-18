@@ -41,7 +41,7 @@ public class GetOfferingByCourseNameBackend extends ReservationBackend implement
 				String courseName = request.getCourse();
 				CourseOffering co = getCourse(hibSession, courseName, context);
 				if (co == null) { throw new ReservationException(MESSAGES.errorCourseDoesNotExist(courseName)); }
-				return new GetOfferingByCourseNameResponse(convert(co.getInstructionalOffering(), co.getUniqueId(), context, hibSession));
+				return new GetOfferingByCourseNameResponse().forValue(convert(co.getInstructionalOffering(), co.getUniqueId(), context, hibSession));
 			} finally {
 				hibSession.close();
 			}

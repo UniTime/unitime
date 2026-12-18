@@ -32,7 +32,6 @@ import org.unitime.timetable.gwt.client.page.UniTimePageHeader;
 import org.unitime.timetable.gwt.client.sectioning.AdvisorCourseRequestLine.CourseSelectionBox;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderClasses;
 import org.unitime.timetable.gwt.client.widgets.CourseFinderDetails;
-import org.unitime.timetable.gwt.client.widgets.DataProvider;
 import org.unitime.timetable.gwt.client.widgets.LoadingWidget;
 import org.unitime.timetable.gwt.client.widgets.P;
 import org.unitime.timetable.gwt.client.widgets.SimpleForm;
@@ -42,13 +41,16 @@ import org.unitime.timetable.gwt.client.widgets.UniTimeHeaderPanel;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTableHeader;
 import org.unitime.timetable.gwt.client.widgets.WebTable;
+import org.unitime.timetable.gwt.client.widgets.DataProvider.AbstractDateProvider;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.MouseClickListener;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTable.TableEvent;
+import org.unitime.timetable.gwt.command.client.GwtRpcResponseList;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
+import org.unitime.timetable.gwt.shared.ClassAssignmentInterface;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface;
 import org.unitime.timetable.gwt.shared.DegreePlanInterface;
 import org.unitime.timetable.gwt.shared.PageAccessException;
@@ -74,6 +76,21 @@ import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSection
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentStatusInfo;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentStatusInfos;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.WaitListMode;
+import org.unitime.timetable.gwt.shared.SectioningServices.CheckAdvisingDetailsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetStudentAdvisingDetailsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetStudentInfoRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.GetStudentSessionsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LastAdvisorNotesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.LastAdvisorNotesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListDegreePlansRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListDegreePlansResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.SendEmailRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.SendEmailResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.SubmitAdvisingDetailsRequest;
 import org.unitime.timetable.gwt.shared.SpecialRegistrationInterface.SpecialRegistrationContext;
 
 import com.google.gwt.core.client.GWT;
@@ -119,10 +136,10 @@ import com.google.gwt.user.client.ui.Widget;
  * @author Tomas Muller
  */
 public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<CourseRequestInterface>, AdvisorCourseRequestLine.NameProvider {
-	private static final SectioningServiceAsync sSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
 	public static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	public static final StudentSectioningResources RESOURCES =  GWT.create(StudentSectioningResources.class);
 	public static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	private static DateTimeFormat sDF = DateTimeFormat.getFormat(CONSTANTS.requestDateFormat());
 	private static DateTimeFormat sTSF = DateTimeFormat.getFormat(CONSTANTS.timeStampFormat());
 	private UniTimeHeaderPanel header, footer;
@@ -237,7 +254,7 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 				iStatusBox.clear();
 				hideLastNotes();
 				LoadingWidget.getInstance().show(MESSAGES.loadingAdvisorRequests(iStudentName.getText()));
-				sSectioningService.getStudentAdvisingDetails(iSession.getAcademicSessionId(), iStudentExternalId.getText(), new AsyncCallback<AdvisingStudentDetails>() {
+				RPC.execute(new GetStudentAdvisingDetailsRequest(iSession.getAcademicSessionId(), iStudentExternalId.getText()), new AsyncCallback<AdvisingStudentDetails>() {
 					@Override
 					public void onSuccess(AdvisingStudentDetails result) {
 						LoadingWidget.getInstance().hide();
@@ -676,7 +693,7 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 			@Override
 			public void onClick(ClickEvent event) {
 				LoadingWidget.getInstance().show(MESSAGES.waitListDegreePlans());
-				sSectioningService.listDegreePlans(iContext, new AsyncCallback<List<DegreePlanInterface>>() {
+				RPC.execute(new ListDegreePlansRequest(iContext), new AsyncCallback<ListDegreePlansResponse>() {
 					@Override
 					public void onFailure(Throwable caught) {
 						LoadingWidget.getInstance().hide();
@@ -695,23 +712,23 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 						}
 					}
 					@Override
-					public void onSuccess(List<DegreePlanInterface> result) {
+					public void onSuccess(ListDegreePlansResponse result) {
 						LoadingWidget.getInstance().hide();
-						if (result == null || result.isEmpty()) {
+						if (result == null || result.getValue() == null || result.getValue().isEmpty()) {
 							iStatusBox.info(MESSAGES.failedNoDegreePlans());
 						} else {
 							CourseFinderDetails details = new CourseFinderDetails();
-							details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+							details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, RetrieveCourseDetailsResponse>() {
 								@Override
-								public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-									sSectioningService.retrieveCourseDetails(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+								public void execute(CourseAssignment source, AsyncCallback<RetrieveCourseDetailsResponse> callback) {
+									RPC.execute(new RetrieveCourseDetailsRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 								}
 							});
 							CourseFinderClasses classes = new CourseFinderClasses(false, iSpecRegCx);
-							classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+							classes.setDataProvider(new AbstractDateProvider<ClassAssignmentInterface.CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>() {
 								@Override
-								public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-									sSectioningService.listClasses(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+								public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+									RPC.execute(new ListClassesRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 								}
 							});
 							if (iDegreePlanDialog == null) {
@@ -732,10 +749,10 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 							}
 							iDegreePlanDialog.setWaitListMode(iDetails == null ? null : iDetails.getWaitListMode());
 							iDegreePlanDialog.setCriticalCheck(iDetails == null ? null : iDetails.getCriticalCheck());
-							if (result.size() == 1)
-								iDegreePlanDialog.open(result.get(0), false);
+							if (result.getValue().size() == 1)
+								iDegreePlanDialog.open(result.getValue().get(0), false);
 							else
-								iDegreePlansSelectionDialog.open(result);
+								iDegreePlansSelectionDialog.open(result.getValue());
 						}
 					}
 				});
@@ -777,11 +794,11 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 	}
 	
 	protected void checkForLastNotes() {
-		sSectioningService.lastAdvisorNotes(iContext, new AsyncCallback<List<AdvisorNote>>() {
+		RPC.execute(new LastAdvisorNotesRequest(iContext), new AsyncCallback<LastAdvisorNotesResponse>() {
 			@Override
-			public void onSuccess(List<AdvisorNote> result) {
-				if (result != null && !result.isEmpty()) {
-					iLastNotesTable.setData(result);
+			public void onSuccess(LastAdvisorNotesResponse result) {
+				if (result != null && result.getValue() != null && !result.getValue().isEmpty()) {
+					iLastNotesTable.setData(result.getValue());
 					iLastNotes.setVisible(true); iLastNotes.setEnabled(true);
 				}
 			}
@@ -800,7 +817,7 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 		iEmailConfirmationFooter.setVisible(false);
 		iStatusBox.clear();
 		LoadingWidget.getInstance().show(MESSAGES.loadingData());
-		sSectioningService.getStudentInfo(Long.valueOf(studentId), new AsyncCallback<StudentInfo>() {
+		RPC.execute(new GetStudentInfoRequest(Long.valueOf(studentId)), new AsyncCallback<StudentInfo>() {
 			@Override
 			public void onSuccess(StudentInfo result) {
 				LoadingWidget.getInstance().hide();
@@ -993,8 +1010,8 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 		}
 		
 		@Override
-		protected void listAcademicSessions(AsyncCallback<Collection<AcademicSessionInfo>> callback) {
-			sSectioningService.getStudentSessions(iStudentExternalId.getText(), callback);
+		protected void listAcademicSessions(AsyncCallback<GwtRpcResponseList<AcademicSessionInfo>> callback) {
+			RPC.execute(new GetStudentSessionsRequest(iStudentExternalId.getText()), callback);
 		}
 		
 		public void selectSessionNoCheck() {
@@ -1078,7 +1095,7 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 	
 	protected void save(final AdvisingStudentDetails details) {
 		LoadingWidget.getInstance().show(details.isCanUpdate() ? MESSAGES.advisorCourseRequestsSaving() : MESSAGES.advisorCourseRequestsExporting());
-		sSectioningService.submitAdvisingDetails(details, false, new AsyncCallback<AdvisorCourseRequestSubmission>() {
+		RPC.execute(new SubmitAdvisingDetailsRequest(details, false), new AsyncCallback<AdvisorCourseRequestSubmission>() {
 			@Override
 			public void onSuccess(AdvisorCourseRequestSubmission result) {
 				LoadingWidget.getInstance().hide();
@@ -1108,18 +1125,18 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 						dialog.sendStudentEmail(new Command() {
 							@Override
 							public void execute() {
-								sSectioningService.sendEmail(iDetails.getSessionId(), iDetails.getStudentId(),
+								RPC.execute(new SendEmailRequest(iDetails.getSessionId(), iDetails.getStudentId(),
 										dialog.getSubject(), dialog.getMessage(), dialog.getCC(),
 										dialog.getIncludeCourseRequests(), dialog.getIncludeClassSchedule(), dialog.getIncludeAdvisorRequests(),
 										dialog.isOptionalEmailToggle(),
-										"user-acr",
-										new AsyncCallback<Boolean>() {
+										"user-acr"),
+										new AsyncCallback<SendEmailResponse>() {
 											@Override
 											public void onFailure(Throwable caught) {
 												iStatusBox.error(MESSAGES.advisorRequestsEmailFailed(caught.getMessage()) + statusLink, caught);
 											}
 											@Override
-											public void onSuccess(Boolean result) {
+											public void onSuccess(SendEmailResponse result) {
 												iStatusBox.info(MESSAGES.advisorRequestsEmailSent() + statusLink);
 											}
 								});
@@ -1155,7 +1172,7 @@ public class AdvisorCourseRequestsPage extends SimpleForm implements TakesValue<
 			return;
 		}
 		LoadingWidget.getInstance().show(MESSAGES.advisorCourseRequestsValidating());
-		sSectioningService.checkAdvisingDetails(details, new AsyncCallback<CourseRequestInterface.CheckCoursesResponse>() {
+		RPC.execute(new CheckAdvisingDetailsRequest(details), new AsyncCallback<CourseRequestInterface.CheckCoursesResponse>() {
 			
 			@Override
 			public void onSuccess(final CheckCoursesResponse result) {

@@ -37,17 +37,17 @@ import org.unitime.timetable.gwt.client.widgets.CourseRequestBox;
 import org.unitime.timetable.gwt.client.widgets.CourseSelection;
 import org.unitime.timetable.gwt.client.widgets.CourseSelectionEvent;
 import org.unitime.timetable.gwt.client.widgets.CourseSelectionHandler;
-import org.unitime.timetable.gwt.client.widgets.DataProvider;
 import org.unitime.timetable.gwt.client.widgets.FreeTimeParser;
 import org.unitime.timetable.gwt.client.widgets.P;
 import org.unitime.timetable.gwt.client.widgets.UniTimeTextBox;
 import org.unitime.timetable.gwt.client.widgets.Validator;
+import org.unitime.timetable.gwt.client.widgets.DataProvider.AbstractDateProvider;
+import org.unitime.timetable.gwt.command.client.GwtRpcService;
+import org.unitime.timetable.gwt.command.client.GwtRpcServiceAsync;
 import org.unitime.timetable.gwt.resources.GwtAriaMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningConstants;
 import org.unitime.timetable.gwt.resources.StudentSectioningMessages;
 import org.unitime.timetable.gwt.resources.StudentSectioningResources;
-import org.unitime.timetable.gwt.services.SectioningService;
-import org.unitime.timetable.gwt.services.SectioningServiceAsync;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.ClassAssignment;
 import org.unitime.timetable.gwt.shared.ClassAssignmentInterface.CourseAssignment;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.CheckCoursesResponse;
@@ -57,6 +57,12 @@ import org.unitime.timetable.gwt.shared.CourseRequestInterface.Request;
 import org.unitime.timetable.gwt.shared.CourseRequestInterface.RequestedCourse;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.StudentSectioningContext;
 import org.unitime.timetable.gwt.shared.OnlineSectioningInterface.WaitListMode;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListClassesResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListCourseOfferingsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.ListCourseOfferingsResponse;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsRequest;
+import org.unitime.timetable.gwt.shared.SectioningServices.RetrieveCourseDetailsResponse;
 import org.unitime.timetable.gwt.shared.SpecialRegistrationInterface.SpecialRegistrationContext;
 
 import com.google.gwt.core.client.GWT;
@@ -88,7 +94,7 @@ public class AdvisorCourseRequestLine implements HasValue<Request> {
 	protected static final StudentSectioningMessages MESSAGES = GWT.create(StudentSectioningMessages.class);
 	protected static final StudentSectioningConstants CONSTANTS = GWT.create(StudentSectioningConstants.class);
 	protected static final GwtAriaMessages ARIA = GWT.create(GwtAriaMessages.class);
-	protected static final SectioningServiceAsync sSectioningService = new org.unitime.timetable.gwt.services.XsrfSectioningService(GWT.create(SectioningService.class));
+	protected static final GwtRpcServiceAsync RPC = new org.unitime.timetable.gwt.command.client.XsrfWrapper(GWT.create(GwtRpcService.class));
 	
 	private P iP, iButtons;
 	
@@ -719,24 +725,25 @@ public class AdvisorCourseRequestLine implements HasValue<Request> {
 					CourseFinder finder = (alternative ? new CourseFinderDialog() : new SelectAllCourseFinderDialog());
 					
 					iCourseFinderMultipleCourses = new CourseFinderMultipleCourses(iContext, CONSTANTS.showCourseTitle(), CONSTANTS.courseFinderSuggestWhenEmpty(), CONSTANTS.courseFinderShowRequired(), iSpecReg, true);
-					iCourseFinderMultipleCourses.setDataProvider(new DataProvider<String, Collection<CourseAssignment>>() {
+					iCourseFinderMultipleCourses.setDataProvider(new AbstractDateProvider<String, Collection<CourseAssignment>, ListCourseOfferingsResponse>(){
 						@Override
-						public void getData(String source, AsyncCallback<Collection<CourseAssignment>> callback) {
-							sSectioningService.listCourseOfferings(iContext, iCourseFinderMultipleCourses.getFilter(), source, null, callback);
+						public void execute(String source, AsyncCallback<ListCourseOfferingsResponse> callback) {
+							RPC.execute(new ListCourseOfferingsRequest(iContext, iCourseFinderMultipleCourses.getFilter(), source, null), callback);
 						}
 					});
 					CourseFinderDetails details = new CourseFinderDetails();
-					details.setDataProvider(new DataProvider<CourseAssignment, String>() {
+					details.setDataProvider(new AbstractDateProvider<CourseAssignment, String, RetrieveCourseDetailsResponse>() {
 						@Override
-						public void getData(CourseAssignment source, AsyncCallback<String> callback) {
-							sSectioningService.retrieveCourseDetails(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+						public void execute(CourseAssignment source, AsyncCallback<RetrieveCourseDetailsResponse> callback) {
+							RPC.execute(new RetrieveCourseDetailsRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 						}
+						
 					});
 					CourseFinderClasses classes = new CourseFinderClasses(true, iSpecReg, iCourseFinderMultipleCourses.getRequiredCheckbox());
-					classes.setDataProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+					classes.setDataProvider(new AbstractDateProvider<CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>(){
 						@Override
-						public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-							sSectioningService.listClasses(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+						public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+							RPC.execute(new ListClassesRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 						}
 					});
 					iCourseFinderMultipleCourses.setCourseDetails(details, classes);
@@ -751,16 +758,16 @@ public class AdvisorCourseRequestLine implements HasValue<Request> {
 				}
 			});
 
-			setSuggestions(new DataProvider<String, Collection<CourseAssignment>>() {
+			setSuggestions(new AbstractDateProvider<String, Collection<CourseAssignment>, ListCourseOfferingsResponse>() {
 				@Override
-				public void getData(String source, AsyncCallback<Collection<CourseAssignment>> callback) {
-					sSectioningService.listCourseOfferings(iContext, null, source, 20, callback);
+				public void execute(String source, AsyncCallback<ListCourseOfferingsResponse> callback) {
+					RPC.execute(new ListCourseOfferingsRequest(iContext, null, source, 20), callback);
 				}
 			});
-			setSectionsProvider(new DataProvider<CourseAssignment, Collection<ClassAssignment>>() {
+			setSectionsProvider(new AbstractDateProvider<CourseAssignment, Collection<ClassAssignment>, ListClassesResponse>() {
 				@Override
-				public void getData(CourseAssignment source, AsyncCallback<Collection<ClassAssignment>> callback) {
-					sSectioningService.listClasses(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle(), callback);
+				public void execute(CourseAssignment source, AsyncCallback<ListClassesResponse> callback) {
+					RPC.execute(new ListClassesRequest(iContext, source.hasUniqueName() ? source.getCourseName() : source.getCourseNameWithTitle()), callback);
 				}
 			});
 			

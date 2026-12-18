@@ -38,6 +38,6 @@ public class LastCurriculaFilterBackend extends CurriculumBackend implements Gwt
 		if (filter == null)
 			filter = "department:Managed";
 		sLog.debug("Last filter is '" + filter + "'  (took " + sDF.format(0.001 * (System.currentTimeMillis() - s0)) +" s).");
-		return new LastCurriculaFilterResponse(filter);
+		return new LastCurriculaFilterResponse().forValue(filter);
 	}
 }

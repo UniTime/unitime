@@ -56,7 +56,7 @@ public class GetStudentGroupsBackend extends ReservationBackend implements GwtRp
 			} finally {
 				hibSession.close();
 			}
-			return new GetStudentGroupsResponse(results);
+			return new GetStudentGroupsResponse().forValue(results);
 		} catch (PageAccessException e) {
 			throw e;
 		} catch (ReservationException e) {

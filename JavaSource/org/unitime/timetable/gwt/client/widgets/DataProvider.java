@@ -19,6 +19,8 @@
 */
 package org.unitime.timetable.gwt.client.widgets;
 
+import org.unitime.timetable.gwt.command.client.GwtRpcResp;
+
 import com.google.gwt.user.client.rpc.AsyncCallback;
 
 /**
@@ -28,4 +30,23 @@ public interface DataProvider<S,T> {
 	
 	public void getData(S source, AsyncCallback<T> callback);
 
+	public abstract static class AbstractDateProvider<S, T, U extends GwtRpcResp<T>> implements DataProvider<S,T> {
+
+		@Override
+		public void getData(S source, final AsyncCallback<T> callback) {
+			execute(source, new AsyncCallback<U>() {
+				@Override
+				public void onFailure(Throwable t) {
+					callback.onFailure(t);
+				}
+
+				@Override
+				public void onSuccess(U response) {
+					callback.onSuccess(response == null ? null : response.getValue());
+				}
+			});
+		}
+		
+		public abstract void execute(S source, AsyncCallback<U> callback);
+	}
 }
