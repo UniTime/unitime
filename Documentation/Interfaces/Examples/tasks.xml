@@ -55,7 +55,7 @@
   <task name="ContStCRF: Students with HOLDs" script="Report:Students with HOLD" owner="1">
     <parameter name="updateGroup">true</parameter>
     <parameter name="studentGroupId">HOLD</parameter>
-    <schedule startTime="0130" fromDate="schedule_published" fromDate="+7" toDate="cont_final_last_run"/>
+    <schedule startTime="0130" fromDate="schedule_published" fromOffset="+7" toDate="cont_final_last_run"/>
   </task>
   <task name="ContStCRF: Update Explorer's First Choice" script="Explorers: Assign 1st Choice Majors (DB)" owner="1">
     <parameter name="controlGroupId">UNEX</parameter>

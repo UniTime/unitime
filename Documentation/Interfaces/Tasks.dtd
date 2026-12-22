@@ -24,6 +24,7 @@
 <!ATTLIST tasks campus CDATA #REQUIRED >
 <!ATTLIST tasks dateFormat CDATA #IMPLIED >
 <!ATTLIST tasks created CDATA #IMPLIED >
+<!ATTLIST tasks incremental (true | false) #IMPLIED >
 
 <!ELEMENT dates (date*) >
 

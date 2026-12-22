@@ -20,26 +20,26 @@
  
 <!ELEMENT unitime-menu (menu|item|separator|remove)* >
  
-<!ELEMENT menu ((condition|new-condition)?,  (menu|item|separator|remove)*) >
+<!ELEMENT menu (parameter*, (condition|new-condition)?, (menu|item|separator|remove)*) >
 <!ATTLIST menu name CDATA #REQUIRED >
 <!ATTLIST menu title CDATA #IMPLIED >
 <!ATTLIST menu page CDATA #IMPLIED >
 <!ATTLIST menu type (gwt|property) #IMPLIED >
-<!ATTLIST menu target (download|dialog) #IMPLIED >
+<!ATTLIST menu target (download|dialog|tab|eval) #IMPLIED >
  
 <!ELEMENT separator ((condition|new-condition)?) >
 
-<!ELEMENT item ((condition|new-condition)?) > 
+<!ELEMENT item (parameter*, (condition|new-condition)?) > 
 <!ATTLIST item name CDATA #REQUIRED >
 <!ATTLIST item page CDATA #REQUIRED >
 <!ATTLIST item type (gwt|property|page) #IMPLIED >
-<!ATTLIST item target (download|dialog) #IMPLIED >
+<!ATTLIST item target (download|dialog|tab|eval) #IMPLIED >
 
-<!ELEMENT condition (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight)* >
+<!ELEMENT condition (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight|hasPermission)* >
 
-<!ELEMENT and (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight)* >
-<!ELEMENT or (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight)* >
-<!ELEMENT not (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight)* >
+<!ELEMENT and (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight|hasPermission)* >
+<!ELEMENT or (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight|hasPermission)* >
+<!ELEMENT not (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight|hasPermission)* >
  
  <!ELEMENT isAuthenticated EMPTY >
  
@@ -48,6 +48,11 @@
 
 <!ELEMENT hasProperty EMPTY >
 <!ATTLIST hasProperty name CDATA #REQUIRED >
+
+<!ELEMENT hasPermission EMPTY >
+<!ATTLIST hasPermission name CDATA #REQUIRED >
+<!ATTLIST hasPermission authority CDATA #IMPLIED >
+<!ATTLIST hasPermission check (true|false) #IMPLIED >
 
 <!ELEMENT propertyEquals EMPTY >
 <!ATTLIST propertyEquals name CDATA #REQUIRED >
@@ -64,3 +69,6 @@
 <!ATTLIST remove name CDATA #REQUIRED >
 
 <!ELEMENT new-condition (and|or|not|isAuthenticated|hasRole|hasProperty|propertyEquals|hasRight)* >
+
+<!ELEMENT parameter (#PCDATA) >
+<!ATTLIST parameter name CDATA #REQUIRED >
